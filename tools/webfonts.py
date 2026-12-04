@@ -3,8 +3,8 @@
 
   python3 tools/webfonts.py
 
-Writes assets/css/webfonts.css (theme: Source Sans Pro, Lato), assets/css/webfonts-home.css
-(home page: Instrument Serif, DM Sans), and _data/webfonts.yml (the files head.html preloads).
+Writes assets/css/webfonts.css (DM Sans, the one interface family on every page) and
+_data/webfonts.yml (the files head.html preloads). Code and labels use the system monospace.
 Only the latin and latin-ext subsets are kept. font-display is swap, so the text always ends up in the
 real font; serving the files from the same origin with a preload keeps the swap to the first visit.
 """
@@ -17,18 +17,12 @@ FONT_DIR = ROOT / "assets/fonts/web"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 SUBSETS = {"latin", "latin-ext"}
 SHEETS = {
-    "webfonts": "family=Lato:wght@300;400&family=Source+Sans+Pro:wght@400;600;700;900",
-    "webfonts-home": "family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400..600",
+    "webfonts": "family=DM+Sans:opsz,wght@9..40,400..600",
 }
-# (sheet, family, style, weight) of the latin faces needed for the first paint: body text (400),
-# sidebar links (600), sidebar title (900), headings (Lato 400), and the home page hero.
+# (sheet, family, style, weight) of the latin faces needed for the first paint. DM Sans is a variable
+# font, so one file covers every weight from 400 to 600.
 PRELOAD = [
-    ("webfonts", "Source Sans Pro", "normal", "400"),
-    ("webfonts", "Source Sans Pro", "normal", "600"),
-    ("webfonts", "Source Sans Pro", "normal", "900"),
-    ("webfonts", "Lato", "normal", "400"),
-    ("webfonts-home", "DM Sans", "normal", "400 600"),
-    ("webfonts-home", "Instrument Serif", "normal", "400"),
+    ("webfonts", "DM Sans", "normal", "400 600"),
 ]
 
 

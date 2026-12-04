@@ -108,7 +108,7 @@
   display: flex;
   align-items: center;
   margin: 2rem 0 1rem;
-  font-family: Lato, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -192,7 +192,7 @@
   @extend %text-clip;
 
   margin-top: 0.75rem;
-  font-family: Lato, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.3;
@@ -215,7 +215,7 @@
 
 .pagination {
   color: var(--text-color);
-  font-family: Lato, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   justify-content: space-evenly;
 
   @include bp.lg {
