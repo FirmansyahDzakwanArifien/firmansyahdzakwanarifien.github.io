@@ -1,23 +1,29 @@
-<!-- Terminal intro: types a short boot sequence, then fades into the page. Shown once per session. -->
+<!-- Glitch intro: the wordmark tears in, data shards flicker, a loading bar fills, then it glitches out into the page. Shown once per session. -->
 
 <div id="intro" role="dialog" aria-label="Intro" aria-modal="true">
-  <button type="button" class="intro-skip" data-intro-skip>Skip</button>
+  <i class="intro-corners" aria-hidden="true"></i>
 
-  <div class="intro-term">
-    <div class="intro-term-bar">
-      <i></i><i></i><i></i>
-      <span>{{ site.title | strip | downcase }}@portfolio: ~</span>
-    </div>
-    <div class="intro-term-body">
-      <p class="intro-line"><span class="intro-prompt">$</span><span data-type>whoami</span></p>
-      <p class="intro-line intro-out">{{ site.social.name | slugify }}</p>
-      <p class="intro-line"><span class="intro-prompt">$</span><span data-type>load --profile</span></p>
-      <p class="intro-line intro-out"><span class="intro-ok">[ ok ]</span> security</p>
-      <p class="intro-line intro-out"><span class="intro-ok">[ ok ]</span> infrastructure</p>
-      <p class="intro-line intro-out"><span class="intro-ok">[ ok ]</span> devops</p>
-      <p class="intro-line intro-granted">&gt; access granted<span class="intro-cursor"></span></p>
-    </div>
+  <p class="intro-note" aria-hidden="true">
+    <span class="intro-x">&times;</span>
+    Trust<br>nothing<br>verify<br>everything
+    <span class="intro-dots">. . . .</span>
+  </p>
+  <p class="intro-marks" aria-hidden="true">&times;<br>&times;<br>&times;</p>
+
+  <div class="intro-shards" aria-hidden="true"></div>
+
+  <div class="intro-main">
+    <p class="intro-word" data-text="{{ site.data.profile.alias | default: site.title | upcase }}">{{ site.data.profile.alias | default: site.title | upcase }}</p>
+    <p class="intro-sub">Security · Infrastructure</p>
+    <p class="intro-box">Not every alert is an <span>incident</span></p>
   </div>
+
+  <div class="intro-load" aria-hidden="true">
+    <span class="intro-load-label">Loading <b data-intro-pct>0%</b></span>
+    <span class="intro-bar"><i></i></span>
+  </div>
+
+  <button type="button" class="intro-skip" data-intro-skip>Skip</button>
 </div>
 
 <script defer src="{{ '/assets/js/custom/intro.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

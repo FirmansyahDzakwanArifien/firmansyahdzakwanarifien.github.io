@@ -70,3 +70,73 @@
     }
   });
 })();
+
+/* Lock-on cards (_sass/components/_lockon.scss): corner brackets close in on a card when it is
+   hovered or focused, its image tears once in an RGB split, and opening an internal page plays a
+   short terminal-style beat first. New-tab, external, modified, and reduced-motion clicks are left alone. */
+(function () {
+  var CARDS = '.card-wrapper > a.post-preview, .lab-card, .hof-link';
+  var OPEN = '.arc-card, .feat-shot, .feat-btn, .has-lock';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll(CARDS).forEach(function (card) {
+    card.classList.add('has-lock');
+    var lock = document.createElement('i');
+    lock.className = 'lock';
+    lock.setAttribute('aria-hidden', 'true');
+    card.appendChild(lock);
+    var img = card.querySelector('img');
+    if (!img || !img.parentElement || img.parentElement === card) { return; }
+    var host = img.parentElement;
+    host.classList.add('glitch-host');
+    /* The image may be lazy or responsive: read the file actually shown, on first hover. */
+    card.addEventListener('pointerenter', function () {
+      if (!host.style.getPropertyValue('--shot') && (img.currentSrc || img.src)) {
+        host.style.setProperty('--shot', 'url("' + (img.currentSrc || img.src).replace(/"/g, '%22') + '")');
+      }
+    });
+  });
+
+  if (reduce) { return; }
+  var overlay = null;
+
+  function show(path) {
+    overlay = document.createElement('div');
+    overlay.className = 'open-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    var lock = document.createElement('i');
+    lock.className = 'lock';
+    var box = document.createElement('div');
+    var line = document.createElement('p');
+    line.className = 'open-line';
+    var cmd = document.createElement('span');
+    cmd.textContent = '> open ';
+    line.appendChild(cmd);
+    var shown = path;
+    try { shown = decodeURI(path); } catch (err) { shown = path; }
+    line.appendChild(document.createTextNode(shown));
+    var bar = document.createElement('div');
+    bar.className = 'open-bar';
+    box.appendChild(line);
+    box.appendChild(bar);
+    overlay.appendChild(lock);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+  }
+
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest(OPEN);
+    if (!link || link.tagName !== 'A' || !link.href) { return; }
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+    if (link.target === '_blank' || link.origin !== location.origin || link.hasAttribute('download')) { return; }
+    if (link.pathname === location.pathname && link.hash) { return; }
+    e.preventDefault();
+    show(link.pathname + link.hash);
+    setTimeout(function () { location.href = link.href; }, 380);
+  });
+
+  /* Coming back with the back button restores the page from cache: clear the overlay. */
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted && overlay) { overlay.remove(); overlay = null; }
+  });
+})();

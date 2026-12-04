@@ -142,23 +142,63 @@ html[data-mode="dark"] {
 .btn-cta.ghost:hover { background: var(--raised); border-color: var(--border-strong); }
 .btn-cta i { font-size: 0.75rem; color: var(--muted); }
 
-/* The arc: five cards on the inside of a cylinder, the centre one facing the viewer. */
-.hero-arc {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: center;
-  gap: 12px;
-  margin: 56px 0 0;
-  padding: 0;
-  list-style: none;
-  perspective: 900px;
+/* The arc: a swipeable coverflow. Native scroll-snap does the swiping (touch, trackpad, keyboard);
+   each card turns with its place in the strip through a scroll-driven animation, so the 3D runs on
+   the compositor with no script per frame. Browsers without scroll timelines get a flat strip. */
+.hero-carousel {
+  position: relative;
+  margin: 40px 0 0;
 }
 
-.hero-arc li { --r: 0deg; --z: 0px; --i: 0; transform-style: preserve-3d; }
-.hero-arc li:nth-child(1) { --r: 32deg; --z: 24px; --i: 2; }
-.hero-arc li:nth-child(2) { --r: 16deg; --z: 12px; --i: 1; }
-.hero-arc li:nth-child(4) { --r: -16deg; --z: 12px; --i: 1; }
-.hero-arc li:nth-child(5) { --r: -32deg; --z: 24px; --i: 2; }
+.hero-arc {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 24px calc(50% - 84px) 28px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  perspective: 1000px;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.hero-arc::-webkit-scrollbar { display: none; }
+.hero-arc:focus-visible { outline-offset: -2px; }
+
+.hero-arc.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.hero-arc.is-dragging .arc-card { pointer-events: none; }
+
+.hero-arc li {
+  --i: 0;
+  flex: 0 0 168px;
+  scroll-snap-align: center;
+  transform-style: preserve-3d;
+}
+
+.hero-arc li:nth-child(2), .hero-arc li:nth-child(4) { --i: 1; }
+.hero-arc li:nth-child(1), .hero-arc li:nth-child(5) { --i: 2; }
+.hero-arc li:nth-child(6) { --i: 3; }
+
+@supports (animation-timeline: view()) {
+  .hero-arc li {
+    animation: arc-turn linear both;
+    animation-timeline: view(inline);
+  }
+}
+
+@keyframes arc-turn {
+  0%   { transform: translateZ(40px) rotateY(-44deg); opacity: 0.5; }
+  50%  { transform: translateZ(0) rotateY(0); opacity: 1; }
+  100% { transform: translateZ(40px) rotateY(44deg); opacity: 0.5; }
+}
 
 .arc-card {
   position: relative;
@@ -169,18 +209,16 @@ html[data-mode="dark"] {
   border-radius: 14px;
   background: var(--raised);
   text-decoration: none !important;
-  transform: translateZ(var(--z)) rotateY(var(--r)) translateY(0);
+  -webkit-user-drag: none;
   transition: transform 220ms var(--ease), border-color 160ms var(--ease), opacity 160ms var(--ease);
   animation: arc-in 520ms var(--ease) backwards;
   animation-delay: calc(120ms + var(--i) * 60ms);
 }
 
-.hero-arc li:nth-child(3) .arc-card { aspect-ratio: 4 / 5; scale: 1.08; }
-
 .arc-card:hover,
 .arc-card:focus-visible {
   border-color: var(--border-strong);
-  transform: translateZ(var(--z)) rotateY(calc(var(--r) * 0.6)) translateY(-4px);
+  transform: translateY(-6px);
 }
 
 .arc-card img {
@@ -189,12 +227,72 @@ html[data-mode="dark"] {
   height: 100%;
   object-fit: cover;
   object-position: top left;
+  -webkit-user-drag: none;
 }
 
-.hero-arc li:nth-child(3) img {
+.arc-card.is-art img {
   object-fit: contain;
   padding: 12px 12px 36px;
 }
+
+/* A card drawn in HTML: the capstone's evidence trail. */
+.arc-card.is-log {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 12px 40px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.625rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.82);
+  background: #0b1220;
+}
+
+.arc-card.is-log b {
+  display: block;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.arc-card.is-log .hit { color: #ff6b81; }
+
+.arc-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.arc-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 0.75rem;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease), transform 120ms var(--ease);
+}
+
+.arc-btn:hover { background: var(--raised); border-color: var(--border-strong); }
+.arc-btn:active { transform: scale(0.96); }
+.arc-btn:disabled { opacity: 0.4; cursor: default; }
+
+.arc-count {
+  min-width: 64px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.arc-count b { font-weight: 400; color: var(--fg); }
 
 /* Signature: a hostname-style tag, the same mono label the project windows use. */
 .arc-tag {
@@ -240,47 +338,6 @@ html[data-mode="dark"] {
 .arc-card:hover::before { animation: glitch-a 380ms steps(1, end); }
 .arc-card:hover::after  { animation: glitch-b 380ms steps(1, end); }
 
-@keyframes glitch-a {
-  0%   { opacity: 1; clip-path: inset(8% 0 70% 0); translate: -8px 0; }
-  20%  { opacity: 1; clip-path: inset(46% 0 30% 0); translate: 6px 0; }
-  40%  { opacity: 1; clip-path: inset(72% 0 10% 0); translate: -4px 0; }
-  60%  { opacity: 1; clip-path: inset(24% 0 58% 0); translate: 3px 0; }
-  80%  { opacity: 1; clip-path: inset(0 0 0 0); translate: -2px 0; }
-  100% { opacity: 0; }
-}
-
-@keyframes glitch-b {
-  0%   { opacity: 1; clip-path: inset(60% 0 22% 0); translate: 8px 0; }
-  20%  { opacity: 1; clip-path: inset(14% 0 66% 0); translate: -6px 0; }
-  40%  { opacity: 1; clip-path: inset(36% 0 44% 0); translate: 5px 0; }
-  60%  { opacity: 1; clip-path: inset(80% 0 4% 0); translate: -3px 0; }
-  80%  { opacity: 1; clip-path: inset(0 0 0 0); translate: 2px 0; }
-  100% { opacity: 0; }
-}
-
-/* Corner brackets, the same marks the open overlay uses on the screen corners. */
-.lock {
-  --c: var(--accent);
-  --l: 14px;
-  --w: 1.5px;
-  position: absolute;
-  inset: 8px;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w),
-    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l),
-    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w),
-    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l),
-    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w),
-    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l),
-    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w),
-    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l);
-  background-repeat: no-repeat;
-  opacity: 0;
-  scale: 1.08;
-  transition: opacity 160ms var(--ease), scale 260ms var(--ease);
-}
 
 .arc-card:hover .lock,
 .arc-card:focus-visible .lock,
@@ -299,67 +356,9 @@ html[data-mode="dark"] {
 .arc-card:hover .arc-tag::after,
 .arc-card:focus-visible .arc-tag::after { opacity: 1; translate: 0 0; }
 
-/* Opening an internal page: a short terminal-style beat (assets/js/custom/home.js). */
-.open-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: grid;
-  place-items: center;
-  background: var(--main-bg, #fff);
-  animation: overlay-in 140ms var(--ease) both;
-}
-
-.open-overlay .lock {
-  --c: var(--fg);
-  --l: 24px;
-  inset: 24px;
-  opacity: 1;
-  scale: 1;
-  animation: lock-in 260ms var(--ease) both;
-}
-
-.open-line {
-  margin: 0 0 12px;
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 0.875rem;
-  color: var(--fg);
-  animation: text-glitch 300ms steps(1, end);
-}
-
-.open-line span { color: var(--accent); }
-
-.open-bar {
-  width: 200px;
-  height: 2px;
-  overflow: hidden;
-  background: var(--border);
-}
-
-.open-bar::before {
-  content: '';
-  display: block;
-  height: 100%;
-  background: var(--fg);
-  transform-origin: left;
-  animation: bar-fill 360ms var(--ease) both;
-}
-
-@keyframes overlay-in { from { opacity: 0; } }
-@keyframes lock-in { from { opacity: 0; scale: 1.04; } }
-@keyframes bar-fill { from { transform: scaleX(0); } }
-
-@keyframes text-glitch {
-  0%  { translate: -3px 0; text-shadow: 2px 0 rgba(255, 46, 99, 0.7), -2px 0 rgba(0, 200, 255, 0.7); }
-  33% { translate: 2px 0; text-shadow: -2px 0 rgba(255, 46, 99, 0.7), 2px 0 rgba(0, 200, 255, 0.7); }
-  66% { translate: -1px 0; text-shadow: 1px 0 rgba(255, 46, 99, 0.7), -1px 0 rgba(0, 200, 255, 0.7); }
-  100% { translate: 0 0; text-shadow: none; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .arc-card:hover::before,
   .arc-card:hover::after { animation: none; }
-  .lock,
   .arc-tag::after { transition: none; }
 }
 
@@ -1061,114 +1060,141 @@ html[data-mode="dark"] {
   line-height: 1.75;
 }
 
-/* ── Connect ── */
-.connect-now {
-  margin: -8px 0 16px;
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
-.connect-grid {
+/* ── Connect: an invitation on the left, a whois-style channel console on the right ── */
+.connect-panel {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: 12px;
-}
-
-.connect-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 32px;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  color: inherit !important;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  text-decoration: none !important;
-  transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
 }
 
-.about-wrap .connect-card:hover { background: var(--raised); border-color: var(--border-strong); }
-
-.cc-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  font-size: 1rem;
-  color: var(--fg-2);
-  background: var(--raised);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.cc-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.cc-label {
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
-.cc-value {
-  overflow: hidden;
-  font-size: 0.875rem;
+.connect-lead {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
   font-weight: 500;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
   color: var(--fg);
 }
 
-.cc-action {
-  font-size: 0.75rem;
-  font-weight: 500;
-  white-space: nowrap;
+.connect-sub {
+  margin: 0 0 20px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
   color: var(--muted);
-  transition: color 160ms var(--ease);
 }
 
-.cc-action i {
-  margin-left: 4px;
-  font-size: 0.625rem;
-  transition: transform 160ms var(--ease);
+.connect-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
 }
 
-.connect-card:hover .cc-action { color: var(--fg); }
-.connect-card:hover .cc-action i { transform: translateX(2px); }
+.connect-now {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
 
-.connect-coffee {
-  grid-column: 1 / -1;
+.connect-console {
+  padding: 16px 8px 8px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.connect-console .lock { inset: 6px; }
+
+.cc-prompt {
+  margin: 0 8px 8px;
+  font-size: 0.75rem;
+  color: #7c8592;
+}
+
+.cc-prompt span { margin-right: 8px; color: #8ab4f8; }
+
+.cc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cc-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: 16px 76px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 16px;
-  background: var(--raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  height: 40px;
+  padding: 0 8px;
+  font-size: 0.8125rem;
+  color: #d7dbe0 !important;
+  text-decoration: none !important;
+  border-radius: 8px;
+  transition: background-color 160ms var(--ease);
 }
 
-.cc-coffee-note {
-  font-size: 0.8125rem;
-  line-height: 1.5;
+.cc-row:hover,
+.cc-row:focus-visible { background: rgba(255, 255, 255, 0.06); }
+
+.cc-row > i {
+  font-size: 0.875rem;
+  text-align: center;
+  color: #7c8592;
+}
+
+.cc-key { color: #7c8592; }
+
+.cc-val {
+  color: #eef0f5;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cc-go {
+  font-size: 0.75rem;
+  color: #7c8592;
+  transition: color 160ms var(--ease), translate 160ms var(--ease);
+}
+
+.cc-row:hover .cc-go,
+.cc-row:focus-visible .cc-go { color: #8ab4f8; translate: 2px 0; }
+
+.connect-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.connect-coffee {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 0.875rem;
   color: var(--muted);
 }
+
+.connect-coffee > i { color: var(--muted); }
 
 .cc-coffee-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 16px;
+  height: 32px;
+  padding: 0 12px;
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
   color: var(--fg);
-  background: var(--main-bg, #fff);
+  background: transparent;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   cursor: pointer;
@@ -1177,6 +1203,61 @@ html[data-mode="dark"] {
 
 .cc-coffee-btn:hover { border-color: var(--fg-2); }
 .cc-coffee-btn:active { transform: scale(0.98); }
+
+/* ── This site's security, folded at the very bottom ── */
+.sc-fold {
+  margin: 0 0 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.sc-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  font-size: 0.875rem;
+  color: var(--fg);
+  list-style: none;
+  cursor: pointer;
+}
+
+.sc-fold > summary::-webkit-details-marker { display: none; }
+.sc-fold > summary > i { color: var(--muted); }
+
+.sc-chip {
+  padding: 0 8px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: #16a34a;
+  background: rgba(22, 163, 74, 0.1);
+  border-radius: 6px;
+}
+
+.sc-toggle {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.sc-toggle::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 2px 3px 8px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  transition: rotate 160ms var(--ease);
+}
+
+.sc-fold[open] .sc-toggle::after { rotate: -135deg; margin-bottom: -1px; }
+.sc-fold[open] > summary { border-bottom: 1px solid var(--border); }
+.sc-fold .widget { margin: 0; border: 0; background: none; }
+
+.term-hint { margin: 16px 0 0; }
 
 /* ── Motion: one entrance for the arc, sections fade in as they scroll into view ── */
 @supports (animation-timeline: view()) {
@@ -1208,11 +1289,8 @@ html[data-mode="dark"] {
 @media (max-width: 640px) {
   .hero { padding-top: 40px; }
   .hero-lede { font-size: 1rem; }
-  .hero-arc { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 40px; }
-  .hero-arc li:nth-child(1),
-  .hero-arc li:nth-child(5) { display: none; }
-  .hero-arc li:nth-child(2) { --r: 18deg; }
-  .hero-arc li:nth-child(4) { --r: -18deg; }
+  .hero-arc { gap: 12px; padding-inline: calc(50% - 70px); }
+  .hero-arc li { flex-basis: 140px; }
   .hero-proof { grid-template-columns: 1fr; gap: 16px; margin-top: 40px; }
   .feat-body { padding: 20px; }
   .feat-title { font-size: 1.375rem; }
@@ -1220,8 +1298,9 @@ html[data-mode="dark"] {
   .skills-row,
   .skills-row.cols-2 { grid-template-columns: 1fr; }
   .exp-card-right { display: none; }
-  .connect-coffee { grid-template-columns: auto minmax(0, 1fr); }
-  .cc-coffee-btn { grid-column: 1 / -1; justify-content: center; }
+  .connect-panel { grid-template-columns: 1fr; gap: 24px; }
+  .cc-row { grid-template-columns: 16px 64px minmax(0, 1fr); }
+  .cc-go { display: none; }
 }
 </style>
 
@@ -1232,6 +1311,8 @@ html[data-mode="dark"] {
   {%- assign profile = site.data.profile %}
   {%- assign shots = 'https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/projects/' %}
   {%- assign thesis = site.projects | where_exp: "p", "p.title contains 'Tugas Akhir'" | first -%}
+  {%- assign capstone = site.projects | where_exp: "p", "p.title contains 'IDN Blue Team'" | first -%}
+  {%- assign capstone_url = capstone.url | relative_url -%}
   <section class="hero" aria-labelledby="hero-name">
     <p class="hero-kicker">{{ profile.alias }} · {{ profile.job_title }} at {{ profile.employer }}</p>
     <h1 class="hero-name" id="hero-name">{{ profile.name }}</h1>
@@ -1241,13 +1322,21 @@ html[data-mode="dark"] {
       <a href="{{ profile.portfolio_pdf }}" target="_blank" rel="noopener noreferrer" class="btn-cta ghost">Portfolio PDF <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
     </div>
 
-    <ul class="hero-arc" aria-label="Selected work">
+    <div class="hero-carousel">
+    <ul class="hero-arc" aria-label="Selected work, swipe or use the arrows" tabindex="0" data-arc>
       <li><a class="arc-card" href="{{ '/projects/memoir/' | relative_url }}" style="--shot: url('{{ shots }}memoir/landing-640.webp');"><img src="{{ shots }}memoir/landing-640.webp" width="640" height="400" alt="" fetchpriority="low" decoding="async" data-no-popup /><i class="lock" aria-hidden="true"></i><span class="arc-tag">memoir</span></a></li>
       <li><a class="arc-card" href="{{ '/projects/laras/' | relative_url }}" style="--shot: url('{{ shots }}laras/landing-640.webp');"><img src="{{ shots }}laras/landing-640.webp" width="640" height="400" alt="" fetchpriority="low" decoding="async" data-no-popup /><i class="lock" aria-hidden="true"></i><span class="arc-tag">laras</span></a></li>
-      <li><a class="arc-card" href="{{ '/homelab/' | relative_url }}" style="--shot: url('{{ profile.cutout | relative_url }}'); --shot-size: contain; --shot-pos: center 40%;"><img src="{{ profile.cutout | relative_url }}" width="271" height="442" alt="{{ profile.cutout_alt }}" fetchpriority="high" decoding="async" data-no-popup /><i class="lock" aria-hidden="true"></i><span class="arc-tag">homelab</span></a></li>
+      <li><a class="arc-card is-art" href="{{ '/homelab/' | relative_url }}" style="--shot: url('{{ profile.cutout | relative_url }}'); --shot-size: contain; --shot-pos: center 40%;"><img src="{{ profile.cutout | relative_url }}" width="271" height="442" alt="{{ profile.cutout_alt }}" fetchpriority="high" decoding="async" data-no-popup /><i class="lock" aria-hidden="true"></i><span class="arc-tag">homelab</span></a></li>
       <li><a class="arc-card" href="{{ '/projects/si-ngacir/' | relative_url }}" style="--shot: url('{{ shots }}si-ngacir/04_gameplay_pasar-640.webp');"><img src="{{ shots }}si-ngacir/04_gameplay_pasar-640.webp" width="640" height="360" alt="" fetchpriority="low" decoding="async" data-no-popup /><i class="lock" aria-hidden="true"></i><span class="arc-tag">si-ngacir</span></a></li>
       <li><a class="arc-card" href="{% if thesis %}{{ thesis.url | relative_url }}{% else %}{{ '/labs/#homelab' | relative_url }}{% endif %}" style="--shot: url('{{ '/assets/img/og/labs-homelab-diagram.jpg' | relative_url }}');"><img src="{{ '/assets/img/og/labs-homelab-diagram.jpg' | relative_url }}" width="960" height="600" alt="" fetchpriority="low" decoding="async" data-no-popup /><i class="lock" aria-hidden="true"></i><span class="arc-tag">thesis-lab</span></a></li>
+      <li><a class="arc-card is-log" href="{{ capstone_url }}"><span><b>wazuh</b>SQL injection</span><span><b>wazuh</b>XSS · LFI</span><span><b>wireshark</b>RFI callback</span><span><b>wireshark</b><span class="hit">shell → :4444</span></span><span><b>volatility</b><span class="hit">shell.exe</span> in memory</span><i class="lock" aria-hidden="true"></i><span class="arc-tag">blue-team</span></a></li>
     </ul>
+    <div class="arc-controls">
+      <button type="button" class="arc-btn" data-arc-prev aria-label="Previous project"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+      <span class="arc-count" data-arc-count aria-live="polite"><b>03</b> / 06</span>
+      <button type="button" class="arc-btn" data-arc-next aria-label="Next project"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+    </div>
+    </div>
 
     <dl class="hero-proof">
       <div>
@@ -1410,8 +1499,6 @@ html[data-mode="dark"] {
         </div>
       </article>
 
-      {%- assign capstone = site.projects | where_exp: "p", "p.title contains 'IDN Blue Team'" | first -%}
-      {%- assign capstone_url = capstone.url | relative_url -%}
       <article class="feat-card feat-blue">
         <a class="feat-shot" href="{{ capstone_url }}">
           <div class="feat-window">
@@ -1505,11 +1592,10 @@ html[data-mode="dark"] {
     <a class="section-more" href="{{ '/milestone/' | relative_url }}">See the full milestone timeline →</a>
   </div>
 
-  <!-- Activity & Security -->
+  <!-- Activity -->
   <div class="about-section">
-    <h2 class="section-label">Activity and security</h2>
+    <h2 class="section-label">Open source activity</h2>
     {% include widgets/github-activity.html %}
-    {% include widgets/scorecard.html %}
   </div>
 
   <!-- Skills -->
@@ -1573,40 +1659,42 @@ html[data-mode="dark"] {
   <!-- Connect -->
   <div class="about-section">
     <h2 class="section-label">Let's connect</h2>
-    <p class="connect-now">Curious what I am working on this month? <a href="{{ '/now/' | relative_url }}">See my /now page →</a></p>
-    <div class="connect-grid">
-      {%- for link in profile.links %}
-      <a href="{{ link.url }}" class="connect-card is-{{ link.id }}"{% unless link.url contains 'mailto:' %} target="_blank" rel="noopener noreferrer"{% endunless %}>
-        <span class="cc-icon" aria-hidden="true"><i class="{{ link.icon }}"></i></span>
-        <span class="cc-text">
-          <span class="cc-label">{{ link.label }}</span>
-          <span class="cc-value" title="{{ link.value }}">{{ link.value }}</span>
-        </span>
-        <span class="cc-action">{{ link.action }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-      </a>
-      {%- endfor %}
-      <a href="{{ '/contact/' | relative_url }}" class="connect-card is-message">
-        <span class="cc-icon" aria-hidden="true"><i class="fas fa-pen-to-square"></i></span>
-        <span class="cc-text">
-          <span class="cc-label">Message</span>
-          <span class="cc-value">Write me a message</span>
-        </span>
-        <span class="cc-action">Write <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-      </a>
+    <div class="connect-panel">
+      <div class="connect-intro">
+        <p class="connect-lead">Questions about a write-up, a project, or working together?</p>
+        <p class="connect-sub">Send me a message here, or reach me on the channel you already use.</p>
+        <div class="connect-cta">
+          <a href="{{ '/contact/' | relative_url }}" class="btn-cta">Write me a message</a>
+          <a href="{{ '/now/' | relative_url }}" class="connect-now">What I'm doing now →</a>
+        </div>
+      </div>
+      <div class="connect-console has-lock">
+        <i class="lock" aria-hidden="true"></i>
+        <p class="cc-prompt" aria-hidden="true"><span>$</span>whois {{ profile.alias | downcase }}</p>
+        <ul class="cc-list">
+          {%- for link in profile.links %}
+          <li><a class="cc-row" href="{{ link.url }}"{% unless link.url contains 'mailto:' %} target="_blank" rel="noopener noreferrer"{% endunless %}><i class="{{ link.icon }}" aria-hidden="true"></i><span class="cc-key">{{ link.id }}</span><span class="cc-val" title="{{ link.value }}">{{ link.value }}</span><span class="cc-go">{{ link.action }} →</span></a></li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="connect-extra">
       {%- assign sup = profile.support %}
       {%- if sup.qris %}
-      <div class="connect-coffee">
-        <span class="cc-icon" aria-hidden="true"><i class="fas fa-mug-hot"></i></span>
-        <span class="cc-text">
-          <span class="cc-label">Traktir kopi</span>
-          <span class="cc-coffee-note">Enjoyed a writeup, a tool, or the CTF? Buy me a coffee via QRIS: GoPay, OVO, DANA, ShopeePay, or any m-banking.</span>
-        </span>
-        <button type="button" class="cc-coffee-btn" data-qris-open><i class="fas fa-qrcode" aria-hidden="true"></i> Scan QRIS</button>
-      </div>
+      <p class="connect-coffee"><i class="fas fa-mug-hot" aria-hidden="true"></i> Enjoyed a write-up, a tool, or the CTF? Traktir kopi via QRIS <button type="button" class="cc-coffee-btn" data-qris-open><i class="fas fa-qrcode" aria-hidden="true"></i> Scan QRIS</button></p>
       {%- endif %}
     </div>
     <p class="term-hint">Prefer the keyboard? Press <kbd>Ctrl</kbd> <kbd>K</kbd> for the <button type="button" data-cmdk-open>command palette</button>, <kbd>`</kbd> for the <button type="button" data-term-open>terminal</button>, or <kbd>?</kbd> for shortcuts. Curious? There's a <a href="{{ '/ctf/' | relative_url }}">CTF</a> hidden on this site.</p>
   </div>
+
+  <!-- This site's security, folded -->
+  {%- assign sc = site.data.scorecard %}
+  {%- if sc.grade %}
+  <details class="sc-fold">
+    <summary><i class="fas fa-shield-halved" aria-hidden="true"></i> This site's security <span class="sc-chip">{{ sc.grade }} · {{ sc.score }}/100</span><span class="sc-toggle">Details</span></summary>
+    {% include widgets/scorecard.html folded=true %}
+  </details>
+  {%- endif %}
 
 </div>
 

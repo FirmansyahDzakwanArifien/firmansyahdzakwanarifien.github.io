@@ -8,9 +8,11 @@
 {%- if sc.grade %}
 {%- assign grade_class = sc.grade | slice: 0 | downcase -%}
 {%- assign present = sc.headers | where: 'present', true -%}
-<section class="widget scorecard" aria-labelledby="scorecard-title">
+<section class="widget scorecard"{% unless include.folded %} aria-labelledby="scorecard-title"{% endunless %}>
   <div class="widget-head">
+    {%- unless include.folded %}
     <h{{ hl }} id="scorecard-title" class="widget-title"><i class="fas fa-shield-halved"></i> This Site's Security</h{{ hl }}>
+    {%- endunless %}
     <span class="widget-sub">Checked {{ sc.checked | date: '%d %b %Y' }} · <a href="{{ sc.report }}" target="_blank" rel="noopener noreferrer">Full report</a></span>
   </div>
 

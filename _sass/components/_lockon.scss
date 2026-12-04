@@ -1,0 +1,221 @@
+/* Lock-on: the site's hover and open language, shared by the home page and the card lists.
+   - .lock: corner brackets that close in on a card when it is hovered or focused.
+   - .glitch-host: an image box whose shot (--shot) tears once in an RGB split on hover.
+   - .open-overlay: a short terminal-style beat before an internal page opens.
+   site.js adds .has-lock, .lock and .glitch-host to cards; home.js and site.js open the overlay. */
+
+$-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$-mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
+
+.lock {
+  --c: var(--accent, var(--link-color));
+  --l: 14px;
+  --w: 1.5px;
+
+  position: absolute;
+  inset: 8px;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l);
+  background-repeat: no-repeat;
+  opacity: 0;
+  scale: 1.06;
+  transition: opacity 160ms $-ease, scale 260ms $-ease;
+}
+
+.has-lock {
+  position: relative;
+}
+
+.has-lock:hover > .lock,
+.has-lock:focus-visible > .lock,
+.has-lock:focus-within > .lock {
+  opacity: 1;
+  scale: 1;
+}
+
+.glitch-host {
+  position: relative;
+  overflow: hidden;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: var(--shot) center / cover no-repeat;
+    background-blend-mode: multiply;
+    opacity: 0;
+    mix-blend-mode: screen;
+  }
+
+  &::before { background-color: rgb(255 46 99 / 55%); }
+
+  &::after { background-color: rgb(0 200 255 / 55%); }
+}
+
+.has-lock:hover .glitch-host::before { animation: glitch-a 380ms steps(1, end); }
+
+.has-lock:hover .glitch-host::after { animation: glitch-b 380ms steps(1, end); }
+
+.open-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  background: var(--main-bg, #ffffff);
+  animation: overlay-in 140ms $-ease both;
+
+  .lock {
+    --c: var(--heading-color);
+    --l: 24px;
+
+    inset: 24px;
+    opacity: 1;
+    scale: 1;
+    animation: lock-in 260ms $-ease both;
+  }
+}
+
+.open-line {
+  margin: 0 0 12px;
+  font-family: $-mono;
+  font-size: 0.875rem;
+  color: var(--heading-color);
+  animation: text-glitch 300ms steps(1, end);
+
+  span { color: var(--accent, var(--link-color)); }
+}
+
+.open-bar {
+  width: 200px;
+  height: 2px;
+  overflow: hidden;
+  background: rgb(128 128 128 / 20%);
+
+  &::before {
+    content: '';
+    display: block;
+    height: 100%;
+    background: var(--heading-color);
+    transform-origin: left;
+    animation: bar-fill 360ms $-ease both;
+  }
+}
+
+@keyframes glitch-a {
+  0% {
+    opacity: 1;
+    clip-path: inset(8% 0 70% 0);
+    translate: -8px 0;
+  }
+
+  20% {
+    clip-path: inset(46% 0 30% 0);
+    translate: 6px 0;
+  }
+
+  40% {
+    clip-path: inset(72% 0 10% 0);
+    translate: -4px 0;
+  }
+
+  60% {
+    clip-path: inset(24% 0 58% 0);
+    translate: 3px 0;
+  }
+
+  80% {
+    opacity: 1;
+    clip-path: inset(0);
+    translate: -2px 0;
+  }
+
+  100% { opacity: 0; }
+}
+
+@keyframes glitch-b {
+  0% {
+    opacity: 1;
+    clip-path: inset(60% 0 22% 0);
+    translate: 8px 0;
+  }
+
+  20% {
+    clip-path: inset(14% 0 66% 0);
+    translate: -6px 0;
+  }
+
+  40% {
+    clip-path: inset(36% 0 44% 0);
+    translate: 5px 0;
+  }
+
+  60% {
+    clip-path: inset(80% 0 4% 0);
+    translate: -3px 0;
+  }
+
+  80% {
+    opacity: 1;
+    clip-path: inset(0);
+    translate: 2px 0;
+  }
+
+  100% { opacity: 0; }
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+}
+
+@keyframes lock-in {
+  from {
+    opacity: 0;
+    scale: 1.04;
+  }
+}
+
+@keyframes bar-fill {
+  from { transform: scaleX(0); }
+}
+
+@keyframes text-glitch {
+  0% {
+    translate: -3px 0;
+    text-shadow: 2px 0 rgb(255 46 99 / 70%), -2px 0 rgb(0 200 255 / 70%);
+  }
+
+  33% {
+    translate: 2px 0;
+    text-shadow: -2px 0 rgb(255 46 99 / 70%), 2px 0 rgb(0 200 255 / 70%);
+  }
+
+  66% {
+    translate: -1px 0;
+    text-shadow: 1px 0 rgb(255 46 99 / 70%), -1px 0 rgb(0 200 255 / 70%);
+  }
+
+  100% {
+    translate: 0 0;
+    text-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock { transition: none; }
+
+  .has-lock:hover .glitch-host::before,
+  .has-lock:hover .glitch-host::after { animation: none; }
+}

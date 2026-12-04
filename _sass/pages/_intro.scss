@@ -1,11 +1,8 @@
 @use '../abstracts/breakpoints' as bp;
 
-/* Terminal intro splash shown before the home page */
+/* Glitch intro splash shown before the home page (always dark, whatever the theme). */
 
-/* Hidden unless the <head> script decided to show it (html.intro-active, see theme-variant.js). */
-#intro { display: none !important; }
-
-html.intro-active #intro { display: flex !important; }
+html.intro-active #intro { display: block !important; }
 
 html.intro-active:not(.intro-closing):has(#intro),
 html.intro-active:not(.intro-closing):has(#intro) body {
@@ -17,142 +14,417 @@ html.intro-active #notification.toast.show {
   z-index: 3001;
 }
 
+/* Hidden unless the <head> script decided to show it (html.intro-active, see theme-variant.js). */
 #intro {
-  --term-bg: #0d1117;
-  --term-bar: #161b22;
-  --term-fg: #d7dbe0;
-  --term-muted: #7c8592;
-  --term-accent: rgb(138 180 248);
-  --term-ok: #3fb950;
+  display: none !important;
+
+  --i-bg: #07080d;
+  --i-fg: #eef0f5;
+  --i-muted: #7a8296;
+  --i-accent: #8ab4f8;
+  --i-red: #ff3b5c;
+  --i-cyan: #4fd1ff;
+  --i-mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
 
   position: fixed;
   inset: 0;
   z-index: 3000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
+  overflow: hidden;
+  color: var(--i-fg);
   background:
-    radial-gradient(ellipse 60% 45% at 50% 50%, rgb(138 180 248 / 12%), transparent 80%),
-    var(--main-bg);
+    radial-gradient(ellipse 45% 60% at 62% 45%, rgb(138 180 248 / 10%), transparent 70%),
+    var(--i-bg);
   cursor: pointer;
-  transition: opacity 0.5s ease, visibility 0.5s;
 
   &.is-done {
-    opacity: 0;
-    visibility: hidden;
     pointer-events: none;
+    animation: intro-out 480ms steps(1, end) forwards;
+  }
+}
+
+/* Corner brackets, like a viewfinder. */
+.intro-corners {
+  --c: rgb(238 240 245 / 70%);
+  --l: 28px;
+  --w: 2px;
+
+  position: absolute;
+  inset: 20px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l);
+  background-repeat: no-repeat;
+  animation: intro-lock 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.intro-note,
+.intro-marks {
+  position: absolute;
+  top: 56px;
+  margin: 0;
+  font-family: var(--i-mono);
+  font-size: 0.6875rem;
+  line-height: 1.7;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--i-fg);
+  animation: intro-fade 300ms ease 200ms both;
+}
+
+.intro-note { left: 56px; }
+
+.intro-marks {
+  right: 56px;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  color: var(--i-muted);
+}
+
+.intro-x {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.intro-dots {
+  display: block;
+  color: var(--i-muted);
+}
+
+/* Shards: positioned and timed by intro.js through custom properties. */
+.intro-shards {
+  position: absolute;
+  inset: 0 0 0 46%;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    background: var(--c);
+    opacity: 0;
+    animation: intro-shard var(--t) steps(4, end) var(--d) infinite;
+  }
+}
+
+.intro-main {
+  position: absolute;
+  left: 56px;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.intro-word {
+  position: relative;
+  margin: 0;
+  font-family: var(--i-mono);
+  font-size: clamp(3.5rem, 11vw, 8rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: var(--i-fg);
+  animation: intro-tear 900ms steps(1, end) both;
+
+  &::before,
+  &::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  &::before {
+    color: var(--i-red);
+    mix-blend-mode: screen;
+    animation: intro-slice-a 1.6s steps(1, end) infinite;
+  }
+
+  &::after {
+    color: var(--i-cyan);
+    mix-blend-mode: screen;
+    animation: intro-slice-b 1.6s steps(1, end) infinite;
+  }
+}
+
+.intro-sub {
+  margin: 12px 0 28px;
+  font-family: var(--i-mono);
+  font-size: clamp(0.875rem, 2.2vw, 1.25rem);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  animation: intro-fade 300ms ease 350ms both;
+}
+
+.intro-box {
+  display: inline-block;
+  margin: 0;
+  padding: 10px 16px;
+  font-family: var(--i-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border: 1px solid rgb(238 240 245 / 55%);
+  animation: intro-fade 300ms ease 500ms both;
+
+  span { color: var(--i-red); }
+}
+
+.intro-load {
+  position: absolute;
+  left: 56px;
+  bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--i-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--i-muted);
+
+  b {
+    margin-left: 8px;
+    font-weight: 400;
+    color: var(--i-fg);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.intro-bar {
+  display: block;
+  width: 160px;
+  height: 6px;
+  padding: 1px;
+  border: 1px solid rgb(238 240 245 / 55%);
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--i-fg);
+    transform-origin: left;
+    animation: intro-fill 1600ms cubic-bezier(0.33, 1, 0.68, 1) both;
   }
 }
 
 .intro-skip {
   position: absolute;
-  top: 1.25rem;
-  right: 1.25rem;
-  padding: 0.3rem 0.9rem;
-  font-size: 0.8rem;
-  color: var(--text-muted-color, var(--term-muted));
+  top: auto;
+  right: 56px;
+  bottom: 52px;
+  padding: 4px 12px;
+  font-family: var(--i-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--i-muted);
   background: transparent;
-  border: 1px solid rgb(128 128 128 / 30%);
-  border-radius: 20px;
+  border: 1px solid rgb(238 240 245 / 25%);
+  border-radius: 4px;
   cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
 
-  &:hover {
-    color: var(--term-accent);
-    border-color: var(--term-accent);
+  &:hover,
+  &:focus-visible {
+    color: var(--i-fg);
+    border-color: var(--i-fg);
   }
 }
 
-.intro-term {
-  width: min(520px, 100%);
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--term-bg);
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 6%),
-    0 30px 60px -25px rgb(0 0 0 / 60%);
-  animation: intro-rise 0.45s ease both;
-}
+@include bp.lt(bp.get(md)) {
+  .intro-note,
+  .intro-marks { top: 44px; }
 
-.intro-term-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0.6rem 0.9rem;
-  background: var(--term-bar);
+  .intro-note { left: 36px; }
 
-  i {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #ff5f57;
+  .intro-marks { right: 36px; }
 
-    &:nth-child(2) { background: #febc2e; }
-    &:nth-child(3) { background: #28c840; }
+  .intro-main {
+    left: 36px;
+    right: 36px;
   }
 
-  span {
-    margin-left: 0.6rem;
-    font-size: 0.75rem;
-    color: var(--term-muted);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  .intro-shards { inset: 0; opacity: 0.55; }
+
+  .intro-load {
+    left: 36px;
+    bottom: 44px;
+  }
+
+  .intro-skip {
+    right: 36px;
+    bottom: 40px;
+  }
+
+  .intro-box {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
   }
 }
 
-.intro-term-body {
-  min-height: 13.5rem;
-  padding: 1.1rem 1.25rem 1.3rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.82rem;
-  line-height: 1.75;
-  color: var(--term-fg);
-
-  @include bp.sm {
-    font-size: 0.9rem;
+@keyframes intro-lock {
+  from {
+    opacity: 0;
+    scale: 1.03;
   }
 }
 
-.intro-line {
-  margin: 0;
-  opacity: 0;
-  transform: translateY(3px);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
 
-  &.is-on {
+@keyframes intro-fill {
+  from { transform: scaleX(0); }
+}
+
+@keyframes intro-shard {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  25% {
+    opacity: 0.9;
+    translate: calc(var(--dx) * 0.3) 0;
+  }
+
+  50% {
+    opacity: 0.35;
+    translate: calc(var(--dx) * 0.6) 0;
+  }
+
+  75% {
+    opacity: 0.8;
+    translate: var(--dx) 0;
+  }
+
+  100% {
+    opacity: 0;
+    translate: var(--dx) 0;
+  }
+}
+
+/* The wordmark arrives torn, in slices, then settles. */
+@keyframes intro-tear {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+
+  12% {
     opacity: 1;
-    transform: none;
+    clip-path: inset(10% 0 62% 0);
+    translate: -12px 0;
+  }
+
+  24% {
+    clip-path: inset(48% 0 20% 0);
+    translate: 10px 0;
+  }
+
+  36% {
+    clip-path: inset(0 0 40% 0);
+    translate: -6px 0;
+  }
+
+  48% {
+    clip-path: inset(30% 0 0 0);
+    translate: 4px 0;
+  }
+
+  60% {
+    clip-path: inset(0);
+    translate: 0 0;
   }
 }
 
-.intro-prompt {
-  margin-right: 0.6rem;
-  color: var(--term-accent);
+@keyframes intro-slice-a {
+  0% {
+    clip-path: inset(12% 0 70% 0);
+    translate: -4px 0;
+  }
+
+  10% {
+    clip-path: inset(60% 0 18% 0);
+    translate: 3px 0;
+  }
+
+  20% {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0;
+  }
+
+  55% {
+    clip-path: inset(34% 0 48% 0);
+    translate: -6px 0;
+  }
+
+  62% { clip-path: inset(0 0 100% 0); }
 }
 
-.intro-out { color: var(--term-muted); }
+@keyframes intro-slice-b {
+  0% {
+    clip-path: inset(70% 0 8% 0);
+    translate: 4px 0;
+  }
 
-.intro-ok { color: var(--term-ok); }
+  10% {
+    clip-path: inset(20% 0 64% 0);
+    translate: -3px 0;
+  }
 
-.intro-granted {
-  margin-top: 0.35rem;
-  color: var(--term-ok);
-  font-weight: 600;
+  20% { clip-path: inset(0 0 100% 0); }
+
+  70% {
+    clip-path: inset(46% 0 30% 0);
+    translate: 5px 0;
+  }
+
+  78% { clip-path: inset(0 0 100% 0); }
 }
 
-.intro-cursor {
-  display: inline-block;
-  width: 0.55em;
-  height: 1.05em;
-  margin-left: 0.3rem;
-  vertical-align: text-bottom;
-  background: currentColor;
-  animation: intro-blink 1s steps(1) infinite;
-}
+/* Exit: the whole screen tears into bands and drops away. */
+@keyframes intro-out {
+  0% {
+    clip-path: inset(0);
+    translate: 0 0;
+  }
 
-@keyframes intro-blink {
-  50% { opacity: 0; }
-}
+  20% {
+    clip-path: inset(0 0 30% 0);
+    translate: -10px 0;
+  }
 
-@keyframes intro-rise {
-  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  40% {
+    clip-path: inset(18% 0 46% 0);
+    translate: 14px 0;
+  }
+
+  60% {
+    clip-path: inset(52% 0 12% 0);
+    translate: -8px 0;
+  }
+
+  80% {
+    clip-path: inset(70% 0 24% 0);
+    translate: 6px 0;
+  }
+
+  100% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
 }

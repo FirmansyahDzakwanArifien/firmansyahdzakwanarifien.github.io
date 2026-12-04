@@ -76,47 +76,85 @@
   }
 })();
 
-/* Opening an internal page from the hero arc or a featured card: a short terminal-style beat
-   (corner brackets, "> open /path", a loading bar) before navigating. Plain left clicks only;
-   new-tab, external, and reduced-motion visits navigate straight away. */
+/* Hero carousel: scroll-snap does the swiping; this adds mouse drag, the arrow buttons,
+   the position counter, and starts centred on the middle card. */
 (function() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
-  var overlay = null;
+  var strip = document.querySelector('[data-arc]');
+  if (!strip) { return; }
+  var items = strip.querySelectorAll('li');
+  var count = document.querySelector('[data-arc-count]');
+  var prev = document.querySelector('[data-arc-prev]');
+  var next = document.querySelector('[data-arc-next]');
+  var total = items.length;
+  var current = -1;
 
-  function show(path) {
-    overlay = document.createElement('div');
-    overlay.className = 'open-overlay';
-    overlay.setAttribute('aria-hidden', 'true');
-    var lock = document.createElement('i');
-    lock.className = 'lock';
-    var box = document.createElement('div');
-    var line = document.createElement('p');
-    line.className = 'open-line';
-    var cmd = document.createElement('span');
-    cmd.textContent = '> open ';
-    line.appendChild(cmd);
-    line.appendChild(document.createTextNode(path));
-    var bar = document.createElement('div');
-    bar.className = 'open-bar';
-    box.appendChild(line);
-    box.appendChild(bar);
-    overlay.appendChild(lock);
-    overlay.appendChild(box);
-    document.body.appendChild(overlay);
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function centreOf(el) { return el.offsetLeft + el.offsetWidth / 2 - strip.clientWidth / 2; }
+
+  function go(i, smooth) {
+    i = Math.max(0, Math.min(total - 1, i));
+    strip.scrollTo({ left: centreOf(items[i]), behavior: smooth ? 'smooth' : 'auto' });
   }
 
-  document.querySelectorAll('.arc-card, .feat-shot, .feat-btn').forEach(function(link) {
-    link.addEventListener('click', function(e) {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
-      if (link.target === '_blank' || link.origin !== location.origin) { return; }
-      e.preventDefault();
-      show(link.pathname + link.hash);
-      setTimeout(function() { location.href = link.href; }, 380);
+  function update() {
+    var mid = strip.scrollLeft + strip.clientWidth / 2;
+    var best = 0;
+    var dist = Infinity;
+    items.forEach(function(el, i) {
+      var d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid);
+      if (d < dist) { dist = d; best = i; }
     });
-  });
+    if (best === current) { return; }
+    current = best;
+    count.innerHTML = '<b>' + pad(best + 1) + '</b> / ' + pad(total);
+    prev.disabled = best === 0;
+    next.disabled = best === total - 1;
+  }
 
-  /* Coming back with the browser's back button restores this page from cache: clear the overlay. */
-  addEventListener('pageshow', function(e) {
-    if (e.persisted && overlay) { overlay.remove(); overlay = null; }
+  var ticking = false;
+  strip.addEventListener('scroll', function() {
+    if (ticking) { return; }
+    ticking = true;
+    requestAnimationFrame(function() { ticking = false; update(); });
+  }, { passive: true });
+
+  prev.addEventListener('click', function() { go(current - 1, true); });
+  next.addEventListener('click', function() { go(current + 1, true); });
+
+  /* Mouse drag (touch and trackpads already scroll natively). A drag never opens a card. */
+  var startX = 0;
+  var startLeft = 0;
+  var moved = false;
+  var down = false;
+  strip.addEventListener('pointerdown', function(e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) { return; }
+    down = true;
+    moved = false;
+    startX = e.clientX;
+    startLeft = strip.scrollLeft;
   });
+  window.addEventListener('pointermove', function(e) {
+    if (!down) { return; }
+    var dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) > 4) { moved = true; strip.classList.add('is-dragging'); }
+    if (moved) { strip.scrollLeft = startLeft - dx; }
+  });
+  window.addEventListener('pointerup', function() {
+    if (!down) { return; }
+    down = false;
+    if (!moved) { return; }
+    var left = strip.scrollLeft;
+    strip.classList.remove('is-dragging');
+    strip.scrollLeft = left;
+    update();
+    go(current, true);
+  });
+  strip.addEventListener('click', function(e) {
+    if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; }
+  }, true);
+  strip.addEventListener('dragstart', function(e) { e.preventDefault(); });
+
+  go(Math.floor((total - 1) / 2), false);
+  update();
 })();
