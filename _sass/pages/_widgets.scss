@@ -8,10 +8,11 @@
 .content a.feat-btn { border-bottom: 1px solid var(--border); }
 .content a.contact-channel { border-bottom: 1px solid var(--main-border-color); }
 .content a.lab-card { border-bottom: 1px solid var(--labs-border); }
-.content a.hero-ctf { border-bottom: 1px dashed var(--accent); }
-.content a.btn-cta.ghost { border-bottom: 1px solid var(--border-hover); }
-.content a.feat-btn.primary { border-bottom-color: var(--feat-tone); }
+.content a.btn-cta.ghost { border-bottom: 1px solid var(--border); }
+.content a.feat-btn.primary { border-bottom-color: transparent; }
 .content a.feat-shot,
+.content a.hero-ctf,
+.content a.arc-card,
 .content a.feat-uptime,
 .content a.medal,
 .content a.btn-cta:not(.ghost) { border-bottom: 0; }
