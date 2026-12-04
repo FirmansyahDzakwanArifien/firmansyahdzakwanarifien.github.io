@@ -28,6 +28,7 @@ preload_hero: true
 
 /* Lighter accent and muted text so both stay above 4.5:1 on Chirpy's dark theme. */
 html[data-mode="dark"] {
+  --ok-fg: #4ade80;
   --accent: #7aa7ff;
   --accent-fill: #7aa7ff;
   --on-accent: #0b1220;
@@ -42,6 +43,7 @@ html[data-mode="dark"] {
 
 @media (prefers-color-scheme: dark) {
   html:not([data-mode]) {
+    --ok-fg: #4ade80;
     --accent: #7aa7ff;
     --accent-fill: #7aa7ff;
     --on-accent: #0b1220;
@@ -1233,7 +1235,7 @@ html[data-mode="dark"] {
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font-size: 0.75rem;
   line-height: 1.7;
-  color: #16a34a;
+  color: var(--ok-fg, #166534);
   background: rgba(22, 163, 74, 0.1);
   border-radius: 6px;
 }
