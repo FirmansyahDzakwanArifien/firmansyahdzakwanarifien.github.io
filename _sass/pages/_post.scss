@@ -182,8 +182,7 @@ header {
 
     &::before {
       color: var(--text-muted-color);
-      font-size: 0.65rem;
-      text-transform: uppercase;
+      font-size: 0.75rem;
       content: attr(data-label);
     }
 

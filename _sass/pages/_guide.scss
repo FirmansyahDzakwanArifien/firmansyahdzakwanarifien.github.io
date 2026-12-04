@@ -198,7 +198,7 @@ $-mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
     border: 0;
   }
 
-  code::before {
+  > code::before {
     content: '$ ';
     color: #7c8592;
   }

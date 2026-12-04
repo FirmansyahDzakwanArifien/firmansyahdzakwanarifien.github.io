@@ -116,8 +116,11 @@
     margin-left: 2.5rem;
     position: relative;
     top: 0.1rem;
+    color: var(--heading-color);
+    transition: color 160ms ease;
 
     &:hover {
+      color: var(--accent, var(--link-color));
       border-bottom: none;
     }
 
@@ -157,15 +160,13 @@
   .milestone-tag {
     display: inline-block;
     margin-right: 0.5rem;
-    padding: 0 0.5rem;
-    border: 1px solid var(--link-underline-color);
-    border-radius: 999px;
-    font-size: 0.65rem;
+    padding: 0 6px;
+    border: 1px solid var(--main-border-color);
+    border-radius: 4px;
+    font-size: 0.75rem;
     font-family: 'DM Sans', sans-serif;
     line-height: 1.5;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--link-color);
+    color: var(--text-muted-color);
     vertical-align: middle;
   }
 } /* #archives */

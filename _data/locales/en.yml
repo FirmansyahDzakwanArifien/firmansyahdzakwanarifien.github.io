@@ -26,7 +26,7 @@ tabs:
 # Achievements page sections
 home:
   certifications: Certifications
-  events: Bootcamps & Events
+  events: Bootcamps & events
   verify: Verify
 
 # the text displayed in the search bar & search results

@@ -236,10 +236,8 @@ html[data-mode='dark'] .sc-grade {
 .scorecard .sc-heading {
   margin: 1.1rem 0 0.5rem;
   font-family: inherit;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--text-muted-color);
 }
 
@@ -366,10 +364,8 @@ html.cmdk-lock body { overflow: hidden; }
 
 .cmdk-group {
   padding: 0.5rem 0.65rem 0.25rem;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--text-muted-color);
 }
 

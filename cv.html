@@ -9,7 +9,7 @@ description: Curriculum vitae of Firmansyah Dzakwan Arifien, Implementation Engi
 
 <style>
 .cv {
-  --cv-accent: #2563eb;
+  --cv-accent: var(--heading-color);
   --cv-border: rgba(128, 128, 128, 0.2);
   --cv-muted: var(--text-muted-color); /* theme token, >= 4.5:1 in both modes */
   max-width: 780px;
@@ -38,30 +38,30 @@ h1.dynamic-title { display: none; }
   color: inherit;
   background: transparent;
   border: 1px solid var(--cv-border);
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   text-decoration: none !important;
 }
 
-.cv-btn:hover { border-color: var(--cv-accent); color: var(--cv-accent); }
+.cv-btn:hover { border-color: var(--text-muted-color); color: var(--heading-color); }
 
 .cv-head {
   padding-bottom: 1rem;
-  border-bottom: 2px solid var(--cv-accent);
+  border-bottom: 1px solid var(--cv-border);
   margin-bottom: 1.25rem;
 }
 
 .cv-name {
   margin: 0;
   font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .cv-headline {
   margin: 0.15rem 0 0.6rem;
   font-weight: 500;
-  color: var(--cv-accent);
+  color: var(--text-muted-color);
 }
 
 .cv-contacts {
@@ -74,17 +74,15 @@ h1.dynamic-title { display: none; }
   font-size: 0.82rem;
 }
 
-.cv-contacts b { font-weight: 600; margin-right: 0.3rem; }
+.cv-contacts b { font-weight: 500; margin-right: 0.3rem; }
 
 .cv-section { margin-bottom: 1.4rem; }
 
 .cv-section h2 {
   margin: 0 0 0.6rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--cv-accent);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--heading-color);
   border-bottom: 1px solid var(--cv-border);
   padding-bottom: 0.25rem;
 }
@@ -98,7 +96,7 @@ h1.dynamic-title { display: none; }
   gap: 1rem;
 }
 
-.cv-item-head strong { font-weight: 600; }
+.cv-item-head strong { font-weight: 500; }
 
 .cv-period {
   flex-shrink: 0;
@@ -121,7 +119,7 @@ h1.dynamic-title { display: none; }
   margin: 0;
 }
 
-.cv-grid dt { font-weight: 600; }
+.cv-grid dt { font-weight: 500; }
 
 .cv-grid dd { margin: 0; }
 
@@ -146,7 +144,7 @@ h1.dynamic-title { display: none; }
 
   .cv { max-width: none; font-size: 10pt; color: #111; }
   .cv * { color: #111 !important; }
-  .cv-headline, .cv-section h2 { color: #1d4ed8 !important; }
+  .cv-headline { color: #555 !important; }
   .cv-period, .cv-sub { color: #555 !important; }
   .cv a { text-decoration: none !important; }
   .cv-section h2 { break-after: avoid; }
@@ -193,7 +191,7 @@ h1.dynamic-title { display: none; }
   </section>
 
   <section class="cv-section">
-    <h2>Certifications &amp; Training</h2>
+    <h2>Certifications &amp; training</h2>
     <ul class="cv-list">
       {%- for cert in site.data.certifications %}
       <li><a href="{{ cert.url | relative_url }}">{{ cert.name }}</a> <span class="cv-sub">— {{ cert.issuer }}, {{ cert.year }}</span></li>
@@ -202,7 +200,7 @@ h1.dynamic-title { display: none; }
   </section>
 
   <section class="cv-section">
-    <h2>Selected Projects</h2>
+    <h2>Selected projects</h2>
     {%- for project in profile.projects %}
     <div class="cv-item">
       <div class="cv-item-head">
