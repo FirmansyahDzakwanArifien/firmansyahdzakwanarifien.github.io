@@ -21,46 +21,44 @@ layout: default
         {% include datetime.html date=page.date tooltip=true lang=lang %}
       </span>
 
-      <!-- Project metadata -->
-      {% if page.tech_stack %}
-      <div class="mt-3 mb-3">
-        <i class="fas fa-tools fa-fw"></i>
-        <em>Tech Stack:</em>
-        {% for tech in page.tech_stack %}
-          <span class="badge bg-primary me-2">{{ tech }}</span>
-        {% endfor %}
-      </div>
-      {% endif %}
-
-      {% if page.status %}
-      <div class="mb-3">
-        <i class="fas fa-circle-notch fa-fw"></i>
-        <em>Status:</em>
-        <span class="badge 
-          {% if page.status == 'completed' or page.status == 'playable' or page.status == 'live' %}bg-success
-          {% elsif page.status == 'beta' %}bg-info
-          {% elsif page.status == 'in-progress' %}bg-warning
-          {% else %}bg-secondary{% endif %}">
-          {{ page.status | capitalize }}
-        </span>
-      </div>
-      {% endif %}
-
-      <!-- Links -->
+      <!-- Project facts: stack, status and links, in the site's neutral card language -->
+      {% if page.tech_stack or page.status or page.github_repo or page.live_demo %}
+      <dl class="project-facts">
+        {% if page.status %}
+        {%- case page.status -%}
+          {%- when 'completed', 'playable', 'live' -%}{%- assign tone = 'ok' -%}
+          {%- when 'beta' -%}{%- assign tone = 'info' -%}
+          {%- when 'in-progress' -%}{%- assign tone = 'warn' -%}
+          {%- else -%}{%- assign tone = 'idle' -%}
+        {%- endcase -%}
+        <div>
+          <dt>Status</dt>
+          <dd><span class="project-status is-{{ tone }}">{{ page.status | replace: '-', ' ' | capitalize }}</span></dd>
+        </div>
+        {% endif %}
+        {% if page.tech_stack %}
+        <div>
+          <dt>Stack</dt>
+          <dd class="project-stack">
+            {%- for tech in page.tech_stack -%}<span>{{ tech }}</span>{%- endfor -%}
+          </dd>
+        </div>
+        {% endif %}
+      </dl>
       {% if page.github_repo or page.live_demo %}
-      <div class="mt-3 mb-3">
-        {% if page.github_repo %}
-        <a href="{{ page.github_repo }}" class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener">
-          <i class="fab fa-github"></i> View Code
+      <div class="project-links">
+        {% if page.live_demo %}
+        <a href="{{ page.live_demo }}" class="project-btn is-primary" target="_blank" rel="noopener">
+          Open live demo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
         </a>
         {% endif %}
-        
-        {% if page.live_demo %}
-        <a href="{{ page.live_demo }}" class="btn btn-sm btn-outline-success" target="_blank" rel="noopener">
-          <i class="fas fa-external-link-alt"></i> Live Demo
+        {% if page.github_repo %}
+        <a href="{{ page.github_repo }}" class="project-btn" target="_blank" rel="noopener">
+          <i class="fab fa-github" aria-hidden="true"></i> View code
         </a>
         {% endif %}
       </div>
+      {% endif %}
       {% endif %}
     </div>
   </header>

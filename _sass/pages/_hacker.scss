@@ -10,7 +10,6 @@ html[data-variant='hacker']:root {
   --hk-bg: #050807;
   --hk-panel: #0a110d;
   --hk-border: #143322;
-
   --main-bg: var(--hk-bg);
   --mask-bg: rgb(0 0 0 / 70%);
   --main-border-color: var(--hk-border);
@@ -50,6 +49,7 @@ html[data-variant='hacker']:root {
   /* Home page tokens (index.html) */
   --accent: var(--hk-green);
   --accent-soft: rgb(57 255 143 / 8%);
+  --on-accent: #04110a;
   --border: var(--hk-border);
   --border-hover: rgb(57 255 143 / 35%);
   --muted: var(--hk-muted);

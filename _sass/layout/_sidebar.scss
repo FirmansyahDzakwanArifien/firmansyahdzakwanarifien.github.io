@@ -232,7 +232,7 @@ $rail: "#{$collapsed} #sidebar:not(:has(:focus-visible)):is(.no-peek, :not(:hove
     border-radius: 0.75rem;
     background: none;
     color: var(--sidebar-muted-color);
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
     transition:
@@ -259,8 +259,7 @@ $rail: "#{$collapsed} #sidebar:not(:has(:focus-visible)):is(.no-peek, :not(:hove
     }
 
     span {
-      font-size: 0.82rem;
-      letter-spacing: 0.06em;
+      font-size: 0.9375rem;
       transition: opacity 0.2s ease;
     }
 
