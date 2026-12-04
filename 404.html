@@ -1,0 +1,155 @@
+---
+layout: page
+title: Page not found
+permalink: /404.html
+sitemap: false
+---
+
+<style>
+/* The page title is shown by the glitch block below. */
+h1.dynamic-title { display: none; }
+
+.nf {
+  --nf-red: #ff3b5c;
+  --nf-cyan: #4fd1ff;
+  --nf-mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
+  --nf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  max-width: 640px;
+  margin: 24px 0 48px;
+  padding: 40px 32px;
+  border: 1px solid var(--main-border-color);
+  border-radius: 12px;
+  background: var(--card-bg);
+}
+
+.nf .lock { opacity: 1; scale: 1; animation: nf-lock 420ms var(--nf-ease) both; }
+
+.nf-code {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  font-family: var(--nf-mono);
+  font-size: clamp(4rem, 14vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--heading-color);
+  animation: nf-tear 700ms steps(1, end) both;
+}
+
+.nf-code::before,
+.nf-code::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.85;
+  clip-path: inset(0 0 100% 0);
+}
+
+.nf-code::before { color: var(--nf-red); animation: nf-slice-a 900ms steps(1, end) 120ms both; }
+
+.nf-code::after { color: var(--nf-cyan); animation: nf-slice-b 900ms steps(1, end) 120ms both; }
+
+.nf-line {
+  margin: 20px 0 8px;
+  font-family: var(--nf-mono);
+  font-size: 0.875rem;
+  color: var(--text-muted-color);
+}
+
+.nf-line b { font-weight: 400; color: var(--nf-red); }
+
+.nf-text { margin: 0 0 24px; color: var(--text-muted-color); }
+
+.nf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.content a.nf-btn,
+.nf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--heading-color);
+  text-decoration: none;
+  background: var(--main-bg);
+  border: 1px solid var(--main-border-color);
+  border-radius: 8px;
+  transition: border-color 160ms var(--nf-ease), background-color 160ms var(--nf-ease);
+}
+
+.content a.nf-btn:hover,
+.nf-btn:hover { border-color: var(--text-muted-color); }
+
+.content a.nf-btn.is-primary,
+.nf-btn.is-primary { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+
+.content a.nf-btn.is-primary:hover,
+.nf-btn.is-primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000000); }
+
+.nf-hint { margin: 20px 0 0; font-size: 0.8125rem; color: var(--text-muted-color); }
+
+.nf-hint kbd {
+  padding: 0 6px;
+  font-family: var(--nf-mono);
+  font-size: 0.75rem;
+  color: var(--heading-color);
+  background: var(--main-bg);
+  border: 1px solid var(--main-border-color);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+@keyframes nf-lock { from { opacity: 0; scale: 1.04; } }
+
+@keyframes nf-tear {
+  0% { opacity: 0; clip-path: inset(0 0 100% 0); }
+  15% { opacity: 1; clip-path: inset(12% 0 60% 0); translate: -8px 0; }
+  30% { clip-path: inset(50% 0 18% 0); translate: 6px 0; }
+  45% { clip-path: inset(0 0 36% 0); translate: -3px 0; }
+  60% { clip-path: inset(0); translate: 0 0; }
+}
+
+@keyframes nf-slice-a {
+  0% { clip-path: inset(14% 0 66% 0); translate: -5px 0; }
+  25% { clip-path: inset(58% 0 20% 0); translate: 4px 0; }
+  50% { clip-path: inset(30% 0 52% 0); translate: -3px 0; }
+  75%, 100% { clip-path: inset(0 0 100% 0); translate: 0 0; }
+}
+
+@keyframes nf-slice-b {
+  0% { clip-path: inset(66% 0 10% 0); translate: 5px 0; }
+  25% { clip-path: inset(22% 0 60% 0); translate: -4px 0; }
+  50% { clip-path: inset(44% 0 36% 0); translate: 3px 0; }
+  75%, 100% { clip-path: inset(0 0 100% 0); translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nf .lock,
+  .nf-code,
+  .nf-code::before,
+  .nf-code::after { animation: none; }
+}
+
+@media (max-width: 575px) {
+  .nf { padding: 32px 20px; }
+}
+</style>
+
+<section class="nf" aria-labelledby="nf-title">
+  <i class="lock" aria-hidden="true"></i>
+  <p class="nf-code" data-text="404" aria-hidden="true">404</p>
+  <p class="nf-line" aria-hidden="true">&gt; open this page &hellip; <b>signal lost</b></p>
+  <h2 id="nf-title" class="visually-hidden">Page not found</h2>
+  <p class="nf-text">This page does not exist, or it moved. The link may be old or mistyped.</p>
+  <div class="nf-actions">
+    <a class="nf-btn is-primary" href="{{ '/' | relative_url }}">Back to home</a>
+    <a class="nf-btn" href="{{ '/projects/' | relative_url }}">Browse projects</a>
+    <a class="nf-btn" href="{{ '/guide/' | relative_url }}">Open the guide</a>
+  </div>
+  <p class="nf-hint">Looking for something specific? Press <kbd>Ctrl</kbd> <kbd>K</kbd> to search the whole site.</p>
+</section>
