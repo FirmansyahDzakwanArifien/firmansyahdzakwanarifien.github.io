@@ -170,7 +170,7 @@ html[data-mode="dark"] {
   background: var(--raised);
   text-decoration: none !important;
   transform: translateZ(var(--z)) rotateY(var(--r)) translateY(0);
-  transition: transform 220ms var(--ease), border-color 160ms var(--ease);
+  transition: transform 220ms var(--ease), border-color 160ms var(--ease), opacity 160ms var(--ease);
   animation: arc-in 520ms var(--ease) backwards;
   animation-delay: calc(120ms + var(--i) * 60ms);
 }
@@ -216,6 +216,151 @@ html[data-mode="dark"] {
 
 @keyframes arc-in {
   from { opacity: 0; translate: 0 12px; }
+}
+
+/* Hover: the card "locks on" (corner brackets) and its shot glitches once, like a signal tearing,
+   before the visitor opens it. Two tinted copies of the shot (--shot) slide apart in slices. */
+.hero-arc:has(.arc-card:hover) .arc-card:not(:hover) { opacity: 0.72; }
+
+.arc-card::before,
+.arc-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--shot) var(--shot-pos, top left) / var(--shot-size, cover) no-repeat;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+
+.arc-card::before { background-color: rgba(255, 46, 99, 0.55); background-blend-mode: multiply; }
+.arc-card::after  { background-color: rgba(0, 200, 255, 0.55); background-blend-mode: multiply; }
+
+.arc-card:hover::before { animation: glitch-a 380ms steps(1, end); }
+.arc-card:hover::after  { animation: glitch-b 380ms steps(1, end); }
+
+@keyframes glitch-a {
+  0%   { opacity: 1; clip-path: inset(8% 0 70% 0); translate: -8px 0; }
+  20%  { opacity: 1; clip-path: inset(46% 0 30% 0); translate: 6px 0; }
+  40%  { opacity: 1; clip-path: inset(72% 0 10% 0); translate: -4px 0; }
+  60%  { opacity: 1; clip-path: inset(24% 0 58% 0); translate: 3px 0; }
+  80%  { opacity: 1; clip-path: inset(0 0 0 0); translate: -2px 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes glitch-b {
+  0%   { opacity: 1; clip-path: inset(60% 0 22% 0); translate: 8px 0; }
+  20%  { opacity: 1; clip-path: inset(14% 0 66% 0); translate: -6px 0; }
+  40%  { opacity: 1; clip-path: inset(36% 0 44% 0); translate: 5px 0; }
+  60%  { opacity: 1; clip-path: inset(80% 0 4% 0); translate: -3px 0; }
+  80%  { opacity: 1; clip-path: inset(0 0 0 0); translate: 2px 0; }
+  100% { opacity: 0; }
+}
+
+/* Corner brackets, the same marks the open overlay uses on the screen corners. */
+.lock {
+  --c: var(--accent);
+  --l: 14px;
+  --w: 1.5px;
+  position: absolute;
+  inset: 8px;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l);
+  background-repeat: no-repeat;
+  opacity: 0;
+  scale: 1.08;
+  transition: opacity 160ms var(--ease), scale 260ms var(--ease);
+}
+
+.arc-card:hover .lock,
+.arc-card:focus-visible .lock,
+.feat-shot:hover .lock,
+.feat-shot:focus-visible .lock { opacity: 1; scale: 1; }
+
+.arc-tag::after {
+  content: '→';
+  display: inline-block;
+  margin-left: 6px;
+  opacity: 0;
+  translate: -4px 0;
+  transition: opacity 160ms var(--ease), translate 220ms var(--ease);
+}
+
+.arc-card:hover .arc-tag::after,
+.arc-card:focus-visible .arc-tag::after { opacity: 1; translate: 0 0; }
+
+/* Opening an internal page: a short terminal-style beat (assets/js/custom/home.js). */
+.open-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  background: var(--main-bg, #fff);
+  animation: overlay-in 140ms var(--ease) both;
+}
+
+.open-overlay .lock {
+  --c: var(--fg);
+  --l: 24px;
+  inset: 24px;
+  opacity: 1;
+  scale: 1;
+  animation: lock-in 260ms var(--ease) both;
+}
+
+.open-line {
+  margin: 0 0 12px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  color: var(--fg);
+  animation: text-glitch 300ms steps(1, end);
+}
+
+.open-line span { color: var(--accent); }
+
+.open-bar {
+  width: 200px;
+  height: 2px;
+  overflow: hidden;
+  background: var(--border);
+}
+
+.open-bar::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  transform-origin: left;
+  animation: bar-fill 360ms var(--ease) both;
+}
+
+@keyframes overlay-in { from { opacity: 0; } }
+@keyframes lock-in { from { opacity: 0; scale: 1.04; } }
+@keyframes bar-fill { from { transform: scaleX(0); } }
+
+@keyframes text-glitch {
+  0%  { translate: -3px 0; text-shadow: 2px 0 rgba(255, 46, 99, 0.7), -2px 0 rgba(0, 200, 255, 0.7); }
+  33% { translate: 2px 0; text-shadow: -2px 0 rgba(255, 46, 99, 0.7), 2px 0 rgba(0, 200, 255, 0.7); }
+  66% { translate: -1px 0; text-shadow: 1px 0 rgba(255, 46, 99, 0.7), -1px 0 rgba(0, 200, 255, 0.7); }
+  100% { translate: 0 0; text-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc-card:hover::before,
+  .arc-card:hover::after { animation: none; }
+  .lock,
+  .arc-tag::after { transition: none; }
 }
 
 .hero-proof {
@@ -1097,11 +1242,11 @@ html[data-mode="dark"] {
     </div>
 
     <ul class="hero-arc" aria-label="Selected work">
-      <li><a class="arc-card" href="{{ '/projects/memoir/' | relative_url }}"><img src="{{ shots }}memoir/landing-640.webp" width="640" height="400" alt="" fetchpriority="low" decoding="async" data-no-popup /><span class="arc-tag">memoir</span></a></li>
-      <li><a class="arc-card" href="{{ '/projects/laras/' | relative_url }}"><img src="{{ shots }}laras/landing-640.webp" width="640" height="400" alt="" fetchpriority="low" decoding="async" data-no-popup /><span class="arc-tag">laras</span></a></li>
-      <li><a class="arc-card" href="{{ '/homelab/' | relative_url }}"><img src="{{ profile.cutout | relative_url }}" width="271" height="442" alt="{{ profile.cutout_alt }}" fetchpriority="high" decoding="async" data-no-popup /><span class="arc-tag">homelab</span></a></li>
-      <li><a class="arc-card" href="{{ '/projects/si-ngacir/' | relative_url }}"><img src="{{ shots }}si-ngacir/04_gameplay_pasar-640.webp" width="640" height="360" alt="" fetchpriority="low" decoding="async" data-no-popup /><span class="arc-tag">si-ngacir</span></a></li>
-      <li><a class="arc-card" href="{% if thesis %}{{ thesis.url | relative_url }}{% else %}{{ '/labs/#homelab' | relative_url }}{% endif %}"><img src="{{ '/assets/img/og/labs-homelab-diagram.jpg' | relative_url }}" width="960" height="600" alt="" fetchpriority="low" decoding="async" data-no-popup /><span class="arc-tag">thesis-lab</span></a></li>
+      <li><a class="arc-card" href="{{ '/projects/memoir/' | relative_url }}" style="--shot: url('{{ shots }}memoir/landing-640.webp');"><img src="{{ shots }}memoir/landing-640.webp" width="640" height="400" alt="" fetchpriority="low" decoding="async" data-no-popup /><i class="lock" aria-hidden="true"></i><span class="arc-tag">memoir</span></a></li>
+      <li><a class="arc-card" href="{{ '/projects/laras/' | relative_url }}" style="--shot: url('{{ shots }}laras/landing-640.webp');"><img src="{{ shots }}laras/landing-640.webp" width="640" height="400" alt="" fetchpriority="low" decoding="async" data-no-popup /><i class="lock" aria-hidden="true"></i><span class="arc-tag">laras</span></a></li>
+      <li><a class="arc-card" href="{{ '/homelab/' | relative_url }}" style="--shot: url('{{ profile.cutout | relative_url }}'); --shot-size: contain; --shot-pos: center 40%;"><img src="{{ profile.cutout | relative_url }}" width="271" height="442" alt="{{ profile.cutout_alt }}" fetchpriority="high" decoding="async" data-no-popup /><i class="lock" aria-hidden="true"></i><span class="arc-tag">homelab</span></a></li>
+      <li><a class="arc-card" href="{{ '/projects/si-ngacir/' | relative_url }}" style="--shot: url('{{ shots }}si-ngacir/04_gameplay_pasar-640.webp');"><img src="{{ shots }}si-ngacir/04_gameplay_pasar-640.webp" width="640" height="360" alt="" fetchpriority="low" decoding="async" data-no-popup /><i class="lock" aria-hidden="true"></i><span class="arc-tag">si-ngacir</span></a></li>
+      <li><a class="arc-card" href="{% if thesis %}{{ thesis.url | relative_url }}{% else %}{{ '/labs/#homelab' | relative_url }}{% endif %}" style="--shot: url('{{ '/assets/img/og/labs-homelab-diagram.jpg' | relative_url }}');"><img src="{{ '/assets/img/og/labs-homelab-diagram.jpg' | relative_url }}" width="960" height="600" alt="" fetchpriority="low" decoding="async" data-no-popup /><i class="lock" aria-hidden="true"></i><span class="arc-tag">thesis-lab</span></a></li>
     </ul>
 
     <dl class="hero-proof">
@@ -1138,6 +1283,7 @@ html[data-mode="dark"] {
             <div class="feat-window-bar"><i></i><i></i><i></i><span>memoir.cyphera.my.id</span></div>
             <img src="https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/projects/memoir/landing.webp"{% include srcset.html src='https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/projects/memoir/landing.webp' sizes='(min-width: 860px) 360px, calc(100vw - 3.5rem)' %} alt="Memoir landing page" loading="lazy" data-no-popup />
           </div>
+          <i class="lock" aria-hidden="true"></i>
           <span class="feat-shot-hint">Visit live ↗</span>
         </a>
         <div class="feat-body">
@@ -1170,6 +1316,7 @@ html[data-mode="dark"] {
             <div class="feat-window-bar"><i></i><i></i><i></i><span>laras.cyphera.my.id</span></div>
             <img src="https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/projects/laras/landing.webp"{% include srcset.html src='https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/projects/laras/landing.webp' sizes='(min-width: 860px) 360px, calc(100vw - 3.5rem)' %} alt="Laras landing page with its robot fox mascot" loading="lazy" data-no-popup />
           </div>
+          <i class="lock" aria-hidden="true"></i>
           <span class="feat-shot-hint">Visit live ↗</span>
         </a>
         <div class="feat-body">
@@ -1201,6 +1348,7 @@ html[data-mode="dark"] {
             <div class="feat-window-bar"><i></i><i></i><i></i><span>cyphera-game.itch.io/si-ngacir</span></div>
             <img src="https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/projects/si-ngacir/04_gameplay_pasar.webp"{% include srcset.html src='https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/projects/si-ngacir/04_gameplay_pasar.webp' sizes='(min-width: 860px) 360px, calc(100vw - 3.5rem)' %} data-gif="https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/projects/si-ngacir/gameplay.webp" alt="Si Ngacir gameplay: Masbro the capybara crossing a market street" loading="lazy" data-no-popup />
           </div>
+          <i class="lock" aria-hidden="true"></i>
           <span class="feat-shot-hint">Play in browser ▶</span>
         </a>
         <div class="feat-body">
@@ -1234,6 +1382,7 @@ html[data-mode="dark"] {
             <div class="feat-window-bar"><i></i><i></i><i></i><span>proxmox · isolated thesis testbed</span></div>
             <img src="{{ '/assets/img/og/labs-homelab-diagram.jpg' | relative_url }}" width="960" height="600" alt="Thesis testbed topology: gateway, Wazuh and Suricata, target VMs, n8n with PostgreSQL, and Ollama inside an isolated Proxmox network" loading="lazy" data-no-popup />
           </div>
+          <i class="lock" aria-hidden="true"></i>
           <span class="feat-shot-hint">Explore the lab →</span>
         </a>
         <div class="feat-body">
@@ -1276,6 +1425,7 @@ html[data-mode="dark"] {
               <li><b>Volatility</b><span>shell.exe found in memory</span></li>
             </ul>
           </div>
+          <i class="lock" aria-hidden="true"></i>
           <span class="feat-shot-hint">Read the write-up →</span>
         </a>
         <div class="feat-body">

@@ -75,3 +75,48 @@
     label.textContent = found + '/' + total + ' found →';
   }
 })();
+
+/* Opening an internal page from the hero arc or a featured card: a short terminal-style beat
+   (corner brackets, "> open /path", a loading bar) before navigating. Plain left clicks only;
+   new-tab, external, and reduced-motion visits navigate straight away. */
+(function() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+  var overlay = null;
+
+  function show(path) {
+    overlay = document.createElement('div');
+    overlay.className = 'open-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    var lock = document.createElement('i');
+    lock.className = 'lock';
+    var box = document.createElement('div');
+    var line = document.createElement('p');
+    line.className = 'open-line';
+    var cmd = document.createElement('span');
+    cmd.textContent = '> open ';
+    line.appendChild(cmd);
+    line.appendChild(document.createTextNode(path));
+    var bar = document.createElement('div');
+    bar.className = 'open-bar';
+    box.appendChild(line);
+    box.appendChild(bar);
+    overlay.appendChild(lock);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+  }
+
+  document.querySelectorAll('.arc-card, .feat-shot, .feat-btn').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+      if (link.target === '_blank' || link.origin !== location.origin) { return; }
+      e.preventDefault();
+      show(link.pathname + link.hash);
+      setTimeout(function() { location.href = link.href; }, 380);
+    });
+  });
+
+  /* Coming back with the browser's back button restores this page from cache: clear the overlay. */
+  addEventListener('pageshow', function(e) {
+    if (e.persisted && overlay) { overlay.remove(); overlay = null; }
+  });
+})();
