@@ -193,9 +193,9 @@ html[data-mode="dark"] {
 }
 
 @keyframes arc-turn {
-  0%   { transform: translateZ(40px) rotateY(-44deg); opacity: 0.5; }
-  50%  { transform: translateZ(0) rotateY(0); opacity: 1; }
-  100% { transform: translateZ(40px) rotateY(44deg); opacity: 0.5; }
+  0%   { transform: translateZ(40px) rotateY(-44deg); }
+  50%  { transform: translateZ(0) rotateY(0); }
+  100% { transform: translateZ(40px) rotateY(44deg); }
 }
 
 .arc-card {
@@ -291,6 +291,11 @@ html[data-mode="dark"] {
 }
 
 .arc-count b { font-weight: 400; color: var(--fg); }
+
+/* On touch screens the cards are swiped, so the arrows step aside and only the count stays. */
+@media (hover: none) and (pointer: coarse) {
+  .arc-btn { display: none; }
+}
 
 /* Signature: a hostname-style tag, the same mono label the project windows use. */
 .arc-tag {

@@ -5,10 +5,15 @@
 /* Chirpy underlines every content link with a bottom border (.content a:not(.img-link)).
    Card-style links draw their own border, so restore their bottom edge (same specificity, later). */
 .content a.feat-btn { border-bottom: 1px solid var(--border); }
+
 .content a.contact-channel { border-bottom: 1px solid var(--main-border-color); }
+
 .content a.lab-card { border-bottom: 1px solid var(--labs-border); }
+
 .content a.btn-cta.ghost { border-bottom: 1px solid var(--border); }
+
 .content a.feat-btn.primary { border-bottom-color: transparent; }
+
 .content a.feat-shot,
 .content a.cc-row,
 .content a.hero-ctf,
@@ -96,7 +101,7 @@
 .kev-ransom {
   padding: 0 0.45rem;
   font-weight: 600;
-  color: #fff;
+  color: #ffffff;
   background: #c53030;
   border-radius: 8px;
 }
@@ -109,9 +114,13 @@
   max-width: none;
 
   rect { fill: var(--gh-0); }
+
   .lv1 { fill: var(--gh-1); }
+
   .lv2 { fill: var(--gh-2); }
+
   .lv3 { fill: var(--gh-3); }
+
   .lv4 { fill: var(--gh-4); }
 }
 
@@ -192,6 +201,8 @@ html[data-mode='dark'] .gh-activity {
 
 .sc-grade {
   --grade: #2f855a; /* light-mode tones; lighter ones for dark mode below, all >= 4.5:1 */
+
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -203,10 +214,13 @@ html[data-mode='dark'] .gh-activity {
   color: var(--grade);
 
   b { font-size: 2rem; line-height: 1; }
+
   span { font-size: 0.72rem; font-weight: 600; }
 
   &.grade-b { --grade: #2b6cb0; }
+
   &.grade-c { --grade: #b7791f; }
+
   &.grade-d,
   &.grade-f { --grade: #c53030; }
 }
@@ -215,7 +229,9 @@ html[data-mode='dark'] .sc-grade {
   --grade: #48bb78;
 
   &.grade-b { --grade: #7aa7ff; }
+
   &.grade-c { --grade: #ecc94b; }
+
   &.grade-d,
   &.grade-f { --grade: #fc8181; }
 }
@@ -225,13 +241,14 @@ html[data-mode='dark'] .sc-grade {
     --grade: #48bb78;
 
     &.grade-b { --grade: #7aa7ff; }
+
     &.grade-c { --grade: #ecc94b; }
+
     &.grade-d,
     &.grade-f { --grade: #fc8181; }
   }
 }
 
-.sc-grade { flex: none; }
 
 .scorecard .sc-heading {
   margin: 1.1rem 0 0.5rem;
@@ -263,7 +280,9 @@ html[data-mode='dark'] .sc-grade {
   }
 
   li > div { min-width: 0; }
+
   .ok > i { color: #2f855a; }
+
   .missing > i { color: #c53030; }
 
   .sc-name {
@@ -474,6 +493,7 @@ html.cmdk-lock body { overflow: hidden; }
   }
 
   dt { white-space: nowrap; }
+
   dd { margin: 0; color: var(--text-muted-color); }
 }
 
@@ -499,7 +519,7 @@ html.cmdk-lock body { overflow: hidden; }
   z-index: 2200;
   padding: 0.45rem 0.9rem;
   font-size: 0.82rem;
-  color: #fff;
+  color: #ffffff;
   background: rgb(20 20 28 / 92%);
   border-radius: 8px;
   transform: translate(-50%, 1rem);
@@ -543,7 +563,7 @@ html.cmdk-lock body { overflow: hidden; }
   align-items: center;
   gap: 0.65rem;
   padding: 0.55rem 0.95rem;
-  color: #fff !important;
+  color: #ffffff !important;
   text-decoration: none !important;
   border-radius: 10px;
   transition: transform 0.15s, filter 0.15s;
@@ -560,8 +580,16 @@ html.cmdk-lock body { overflow: hidden; }
 
   &:hover { transform: translateY(-1px); filter: brightness(1.06); }
 
-  &.qris { background: #0f766e; border: 0; font: inherit; text-align: left; cursor: pointer; }
+  &.qris {
+    font: inherit;
+    text-align: left;
+    background: #0f766e;
+    border: 0;
+    cursor: pointer;
+  }
+
   &.trakteer { background: #b91c1c; }
+
   &.kofi { background: #1d4f91; }
 }
 
@@ -588,10 +616,16 @@ html.cmdk-lock body { overflow: hidden; }
   &::backdrop { background: rgb(0 0 0 / 45%); }
 
   h2 { margin: 0 0 0.35rem; font-size: 1.15rem; }
+
   h2 i { color: #0f766e; }
 }
 
-.qris-close-form { position: absolute; top: 0.4rem; right: 0.5rem; margin: 0; }
+.qris-close-form {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  margin: 0;
+}
 
 .qris-close {
   width: 2rem;
@@ -605,6 +639,7 @@ html.cmdk-lock body { overflow: hidden; }
 
 .qris-sub,
 .qris-note { margin: 0 0 0.75rem; font-size: 0.8rem; color: var(--text-muted-color); }
+
 .qris-note { margin: 0.75rem 0 0; }
 
 .qris-img {
