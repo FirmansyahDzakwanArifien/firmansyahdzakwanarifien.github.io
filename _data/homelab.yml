@@ -26,11 +26,11 @@ facts:
   - value: "6"
     label: VMs on Proxmox
   - value: "5"
-    label: pipeline layers
+    label: Pipeline layers
   - value: "2"
     label: LLM candidates
   - value: "0"
-    label: public IPs
+    label: Public IPs
 
 # Thesis timeline. status: done | in-progress | planned. The first in-progress stage is shown as the
 # current status at the top of the section. when: free text (e.g. "Oct 2026"), optional.

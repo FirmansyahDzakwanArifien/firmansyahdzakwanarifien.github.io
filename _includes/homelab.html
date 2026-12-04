@@ -4,8 +4,8 @@
   Scripts: assets/js/custom/homelab.js (node panel, draggable topology editor, tabs) and homelab-sim.js (labctl console).
   Without JavaScript the diagram is a static SVG at the positions from the data file and the console is hidden.
   parts="topology" renders only the diagram and the console, for reuse on another page (e.g. the thesis project page).
-  Look: an engineering drawing / SOC console rather than cards. Square corners, hairlines, monospace labels,
-  severity colours on the Wazuh scale.
+  Look: an engineering drawing / SOC console, in the site's card language: hairlines, rounded sheets,
+  sentence-case monospace labels, severity colours on the Wazuh scale.
 {%- endcomment -%}
 {%- assign lab = site.data.homelab -%}
 {%- assign sim = site.data.homelab_scenarios -%}
@@ -36,21 +36,21 @@ html[data-mode='dark'] {
 
 .hl-intro { color: var(--text-muted-color); }
 .hl-intro b { color: var(--text-color); }
-.hl-cap { margin: 0 0 0.4rem; font-family: var(--hl-mono); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hl-mute); }
+.hl-cap { margin: 0 0 0.5rem; font-family: var(--hl-mono); font-size: 0.75rem; color: var(--hl-mute); }
 
 /* Title block, like the corner of a drawing sheet. */
-.hl-block { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); margin: 1rem 0 1.4rem; border: 1px solid var(--hl-ink); }
-.hl-block div { padding: 0.35rem 0.6rem 0.45rem; border-right: 1px solid var(--hl-rule); border-bottom: 1px solid var(--hl-rule); min-width: 0; }
-.hl-block dt { font-family: var(--hl-mono); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hl-mute); }
+.hl-block { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); margin: 1rem 0 1.5rem; overflow: hidden; border: 1px solid var(--hl-rule); border-radius: 12px; }
+.hl-block div { padding: 0.5rem 0.75rem 0.6rem; border-right: 1px solid var(--hl-rule); border-bottom: 1px solid var(--hl-rule); min-width: 0; }
+.hl-block dt { font-size: 0.75rem; color: var(--hl-mute); }
 .hl-block dd { margin: 0.1rem 0 0; font-family: var(--hl-mono); font-size: 0.86rem; color: var(--hl-ink); overflow-wrap: anywhere; }
 .hl-block .is-wide { grid-column: span 2; }
 .hl-block .is-now dd { color: var(--hl-med); }
 
-.hl-tabs { display: flex; gap: 0; margin: 0 0 1rem; border-bottom: 1px solid var(--hl-ink); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.hl-tabs { display: flex; gap: 4px; margin: 0 0 1rem; border-bottom: 1px solid var(--hl-rule); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .hl-tabs[hidden] { display: none; }
-.hl-tabs button { flex: none; margin-bottom: -1px; padding: 0.45rem 0.85rem; font-family: var(--hl-mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--hl-mute); background: none; border: 1px solid transparent; border-bottom: 0; cursor: pointer; }
+.hl-tabs button { flex: none; margin-bottom: -1px; padding: 0.5rem 0.75rem; font-family: inherit; font-size: 0.875rem; font-weight: 500; color: var(--hl-mute); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; transition: color 160ms ease, border-color 160ms ease; }
 .hl-tabs button:hover { color: var(--hl-ink); }
-.hl-tabs button[aria-selected='true'] { color: var(--hl-ink); background: var(--main-bg); border-color: var(--hl-ink); border-bottom: 1px solid var(--main-bg); }
+.hl-tabs button[aria-selected='true'] { color: var(--hl-ink); border-bottom-color: var(--accent, var(--hl-cmp)); }
 .hl-tabbed .hl-pane-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hl-pane { margin-bottom: 2rem; }
 .hl-pane[hidden] { display: none; }
@@ -58,14 +58,15 @@ html[data-mode='dark'] {
 .hl-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1rem 0 0; }
 
 /* Diagram sheet */
-.hl-scroll { overflow-x: auto; border: 1px solid var(--hl-ink); background: var(--hl-sheet); }
+.hl-scroll { overflow-x: auto; border: 1px solid var(--hl-rule); border-radius: 0 12px 12px 12px; background: var(--hl-sheet); }
 .hl-map { display: block; width: 100%; min-width: 640px; height: auto; user-select: none; -webkit-user-select: none; }
 .hl-map text { font-family: inherit; }
 
 .hl-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 0 0 -1px; }
 .hl-toolbar[hidden] { display: none; }
-.hl-toolbar button, .hl-toolbar output { min-width: 2.1rem; margin-right: -1px; padding: 0.22rem 0.6rem; font-family: var(--hl-mono); font-size: 0.72rem; color: var(--hl-ink); background: var(--main-bg); border: 1px solid var(--hl-ink); }
+.hl-toolbar button, .hl-toolbar output { min-width: 2.1rem; margin-right: -1px; padding: 0.22rem 0.6rem; font-family: var(--hl-mono); font-size: 0.72rem; color: var(--hl-ink); background: var(--main-bg); border: 1px solid var(--hl-rule); }
 .hl-toolbar button { cursor: pointer; }
+.hl-toolbar > :first-child { border-top-left-radius: 8px; }
 .hl-toolbar button:hover { background: var(--hl-sheet); }
 .hl-toolbar output { min-width: 3.4rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--hl-mute); }
 .hl-toolbar small { margin-left: auto; padding-left: 0.75rem; font-family: var(--hl-mono); font-size: 0.66rem; color: var(--hl-mute); }
@@ -78,7 +79,7 @@ html[data-mode='dark'] {
 
 .hl-boundary { fill: none; stroke: var(--hl-ink); stroke-width: 1; stroke-dasharray: 9 4 2 4; pointer-events: none; }
 .hl-boundary.is-segment { stroke: var(--hl-mute); stroke-dasharray: 3 3; }
-.hl-boundary-label { font-family: var(--hl-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--hl-ink); pointer-events: none; }
+.hl-boundary-label { font-family: var(--hl-mono); font-size: 11px; font-weight: 500; fill: var(--hl-ink); pointer-events: none; }
 .hl-boundary-label.is-segment { font-weight: 500; fill: var(--hl-mute); }
 
 .hl-link { stroke: var(--hl-ink); stroke-width: 1.1; opacity: 0.6; pointer-events: none; }
@@ -160,7 +161,7 @@ html[data-mode='dark'] {
 .hl-trace li:last-child { border-bottom: 0; }
 .hl-trace .n { font-family: var(--hl-mono); font-size: 0.72rem; font-weight: 700; color: var(--hl-mute); }
 .hl-trace b { font-size: 0.8rem; font-weight: 600; }
-.hl-trace em { grid-column: 2; font-family: var(--hl-mono); font-size: 0.66rem; font-style: normal; text-transform: uppercase; letter-spacing: 0.05em; color: var(--st); }
+.hl-trace em { grid-column: 2; font-family: var(--hl-mono); font-size: 0.66rem; font-style: normal; color: var(--st); }
 .hl-trace li[data-state='idle'] em { color: var(--hl-mute); }
 .hl-trace li[data-state='ok'] { --st: var(--hl-ok); }
 .hl-trace li[data-state='archive'], .hl-trace li[data-state='skip'] { --st: var(--hl-low); }
@@ -199,7 +200,7 @@ html[data-mode='dark'] {
 .hl-step { --step: var(--hl-mute); display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0 0.75rem; padding: 0.55rem 0; border-bottom: 1px solid var(--hl-rule); }
 .hl-step.is-done { --step: var(--hl-ok); }
 .hl-step.is-in-progress { --step: var(--hl-med); }
-.hl-step-tag { font-family: var(--hl-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--step); }
+.hl-step-tag { font-family: var(--hl-mono); font-size: 0.68rem; font-weight: 700; color: var(--step); }
 .hl-step-tag::before { content: '\25CB  '; }
 .hl-step.is-done .hl-step-tag::before { content: '\25CF  '; }
 .hl-step.is-in-progress .hl-step-tag::before { content: '\25D0  '; }
@@ -219,7 +220,7 @@ html[data-mode='dark'] {
 .hl-table table { width: 100%; margin: 0 !important; border-collapse: collapse; font-size: 0.85rem; }
 .hl-table th, .hl-table td { padding: 0.5rem 0.8rem; text-align: left; border-bottom: 1px solid var(--hl-rule); vertical-align: top; }
 .hl-table tr:last-child > * { border-bottom: 0; }
-.hl-table thead th { font-family: var(--hl-mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--hl-mute); background: var(--hl-sheet); border-bottom: 1px solid var(--hl-ink); }
+.hl-table thead th { font-family: var(--hl-mono); font-size: 0.68rem; color: var(--hl-mute); background: var(--hl-sheet); border-bottom: 1px solid var(--hl-ink); }
 .hl-table td.num { white-space: nowrap; font-family: var(--hl-mono); font-size: 0.8rem; }
 .hl-table .is-best { font-weight: 700; color: var(--hl-ok); }
 .hl-table .is-pending { color: var(--hl-mute); }

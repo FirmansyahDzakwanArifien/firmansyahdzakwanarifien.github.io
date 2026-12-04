@@ -75,7 +75,7 @@
    hovered or focused, its image tears once in an RGB split, and opening an internal page plays a
    short terminal-style beat first. New-tab, external, modified, and reduced-motion clicks are left alone. */
 (function () {
-  var CARDS = '.card-wrapper > a.post-preview, .lab-card, .hof-link';
+  var CARDS = '.card-wrapper > a.post-preview, .lab-card, .hof-link, .guide-links a';
   var OPEN = '.arc-card, .feat-shot, .feat-btn, .has-lock';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

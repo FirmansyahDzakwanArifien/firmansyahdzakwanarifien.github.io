@@ -11,9 +11,7 @@ description: Hands-on security work by Firmansyah Dzakwan Arifien — the homela
 
 <style>
 .labs {
-  --labs-border: rgba(128, 128, 128, 0.18);
   --labs-muted: #5c6370;
-  --labs-accent: #2563eb;
   /* light-mode tones darkened to keep small labels >= 4.5:1, also on their tinted badge background */
   --tone-dfir: #1d4fd8;
   --tone-network: #0a6f5f;
@@ -24,7 +22,6 @@ description: Hands-on security work by Firmansyah Dzakwan Arifien — the homela
 
 html[data-mode="dark"] .labs {
   --labs-muted: #a3a7ae;
-  --labs-accent: #7aa7ff;
   --tone-dfir: #7aa7ff;
   --tone-network: #4fc7a4;
   --tone-logs: #e0ac5c;
@@ -35,7 +32,6 @@ html[data-mode="dark"] .labs {
 @media (prefers-color-scheme: dark) {
   html:not([data-mode]) .labs {
     --labs-muted: #a3a7ae;
-    --labs-accent: #7aa7ff;
     --tone-dfir: #7aa7ff;
     --tone-network: #4fc7a4;
     --tone-logs: #e0ac5c;
@@ -59,19 +55,25 @@ html[data-mode="dark"] .labs {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--labs-muted) !important;
-  border: 1px solid var(--labs-border) !important;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-color) !important;
+  background: var(--card-bg);
+  border: 1px solid var(--main-border-color) !important;
   border-radius: 8px;
   text-decoration: none !important;
+  transition: border-color 160ms ease;
 }
 
-.labs-jump a:hover { color: var(--labs-accent) !important; border-color: var(--labs-accent) !important; }
+.labs-jump a i { font-size: 0.75rem; color: var(--labs-muted); }
+.labs-jump a:hover,
+.labs-jump a:focus-visible { color: var(--heading-color) !important; border-color: var(--labs-muted) !important; }
 
 .labs h2[id] { scroll-margin-top: 4.5rem; }
-.labs-section-intro { margin: -0.25rem 0 1rem; font-size: 0.88rem; color: var(--labs-muted); }
+.labs h2 { font-size: 1.25rem; font-weight: 500; }
+.labs-section-intro { margin: -4px 0 16px; font-size: 0.875rem; color: var(--labs-muted); }
 
 .labs-filters {
   display: flex;
@@ -81,23 +83,27 @@ html[data-mode="dark"] .labs {
 }
 
 .labs-filter {
-  padding: 4px 13px;
-  font-size: 0.76rem;
+  height: 32px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--labs-muted);
   background: transparent;
-  border: 1px solid var(--labs-border);
-  border-radius: 20px;
+  border: 1px solid var(--main-border-color);
+  border-radius: 8px;
   cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
 }
 
-.labs-filter span { margin-left: 3px; font-variant-numeric: tabular-nums; opacity: 0.7; }
+.labs-filter span { margin-left: 4px; font-variant-numeric: tabular-nums; opacity: 0.7; }
 
-.labs-filter.active,
-.labs-filter:hover {
-  color: var(--labs-accent);
-  border-color: var(--labs-accent);
-  background: rgba(37, 99, 235, 0.07);
+.labs-filter:hover { color: var(--heading-color); border-color: var(--labs-muted); }
+
+.labs-filter.active {
+  color: var(--main-bg);
+  background: var(--heading-color);
+  border-color: var(--heading-color);
 }
 
 .labs-grid {
@@ -110,20 +116,17 @@ html[data-mode="dark"] .labs {
   --tone: var(--tone-dfir);
   display: flex;
   flex-direction: column;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--labs-border);
-  border-top: 3px solid var(--tone);
+  padding: 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--main-border-color) !important;
   border-radius: 12px;
   color: inherit !important;
   text-decoration: none !important;
-  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+  transition: border-color 160ms ease;
 }
 
-.lab-card:hover {
-  border-color: var(--tone);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px -16px var(--tone);
-}
+.lab-card:hover,
+.lab-card:focus-visible { border-color: var(--labs-muted) !important; }
 
 .lab-card[hidden] { display: none; }
 
@@ -136,49 +139,45 @@ html[data-mode="dark"] .labs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 0.5rem;
-  font-size: 0.72rem;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.8125rem;
+  color: var(--labs-muted);
 }
 
-.lab-platform { font-weight: 600; color: var(--tone); }
+/* the category shows as one small dot; the rest of the card stays neutral */
+.lab-platform { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--heading-color); }
+.lab-platform::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--tone); }
 
-.lab-diff {
-  padding: 1px 8px;
-  border-radius: 10px;
-  color: var(--tone);
-  background: color-mix(in srgb, var(--tone) 12%, transparent);
-}
+.lab-diff::before { content: '·'; margin-right: 8px; }
 
 .lab-date { margin-left: auto; color: var(--labs-muted); }
 
 .lab-title {
-  margin: 0 0 0.35rem;
-  font-size: 1.02rem;
-  font-weight: 600;
-  line-height: 1.3;
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .lab-title i { font-size: 0.7rem; opacity: 0.6; margin-left: 4px; }
 
 .lab-summary {
   flex: 1;
-  margin: 0 0 0.8rem;
-  font-size: 0.84rem;
+  margin: 0 0 16px;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--labs-muted);
 }
 
 .labs-threat { margin-top: 2rem; }
 
-.lab-tools { display: flex; flex-wrap: wrap; gap: 5px; }
+.lab-tools { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 
 .lab-tools span {
-  padding: 2px 8px;
-  font-size: 0.7rem;
-  border: 1px solid var(--labs-border);
-  border-radius: 6px;
-  background: rgba(128, 128, 128, 0.06);
+  font-family: ui-monospace, sfmono-regular, menlo, consolas, monospace;
+  font-size: 0.75rem;
+  color: var(--labs-muted);
 }
 </style>
 
