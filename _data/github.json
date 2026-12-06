@@ -1,35 +1,7 @@
 {
-  "total": 2189,
-  "first": "2025-11-30",
+  "total": 2187,
+  "first": "2025-12-07",
   "days": [
-    [
-      "2025-11-30",
-      0
-    ],
-    [
-      "2025-12-01",
-      0
-    ],
-    [
-      "2025-12-02",
-      0
-    ],
-    [
-      "2025-12-03",
-      0
-    ],
-    [
-      "2025-12-04",
-      0
-    ],
-    [
-      "2025-12-05",
-      1
-    ],
-    [
-      "2025-12-06",
-      1
-    ],
     [
       "2025-12-07",
       1
@@ -1484,7 +1456,11 @@
     ],
     [
       "2026-12-05",
-      1
+      2
+    ],
+    [
+      "2026-12-06",
+      0
     ]
   ],
   "repos": [
@@ -1493,7 +1469,7 @@
       "description": "",
       "language": "Markdown",
       "stars": 0,
-      "pushed": "2026-12-05",
+      "pushed": "2026-12-06",
       "url": "https://github.com/FirmansyahDzakwanArifien/upptime"
     },
     {
@@ -1501,7 +1477,7 @@
       "description": "Github Profile",
       "language": "",
       "stars": 0,
-      "pushed": "2026-12-05",
+      "pushed": "2026-12-06",
       "url": "https://github.com/FirmansyahDzakwanArifien/FirmansyahDzakwanArifien"
     },
     {
