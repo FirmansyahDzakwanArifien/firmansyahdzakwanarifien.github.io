@@ -1,7 +1,16 @@
 {
-  "catalog_version": "2026.12.10",
-  "total": 1825,
+  "catalog_version": "2026.12.11",
+  "total": 1826,
   "items": [
+    {
+      "cve": "CVE-2026-140097",
+      "vendor": "Vite",
+      "product": "Vite",
+      "name": "Vite Improper Encoding or Escaping of Output Vulnerability",
+      "added": "2026-12-11",
+      "due": "2026-12-14",
+      "ransomware": false
+    },
     {
       "cve": "CVE-2026-147577",
       "vendor": "Fortinet",
@@ -45,15 +54,6 @@
       "name": "Linux Kernel BPF Reuseport Race Condition Vulnerability",
       "added": "2026-12-09",
       "due": "2026-12-12",
-      "ransomware": false
-    },
-    {
-      "cve": "CVE-2026-23871",
-      "vendor": "Meta Platforms",
-      "product": "WhatsApp",
-      "name": "Meta Platforms WhatsApp Improper Input Validation Vulnerability",
-      "added": "2026-12-09",
-      "due": "2026-12-23",
       "ransomware": false
     }
   ]
