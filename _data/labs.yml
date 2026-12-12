@@ -2,6 +2,15 @@
 # kind: dfir | network | logs | ctf | vuln (sets the filter + color) · difficulty: leave empty when unknown
 # url: external links (Hashnode, GitHub) open in a new tab; site paths start with /
 
+- title: Mistic
+  platform: Hack The Box · Sherlock
+  kind: dfir
+  difficulty: Hard
+  date: 2026-12-12
+  summary: KAPE triage of a fake tech-support compromise, traced from a Quick Assist session to Remote Utilities persistence, DLL sideloading, curl exfiltration and LaZagne credential theft.
+  tools: [KAPE, Prefetch, Amcache, regipy, hashcat]
+  url: /posts/HTB-Sherlock-Mistic/
+
 - title: FortySeven-1
   platform: Hack The Box · Sherlock
   kind: dfir
