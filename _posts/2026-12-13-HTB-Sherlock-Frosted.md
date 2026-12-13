@@ -7,8 +7,8 @@ categories: [Writeups, Cybersecurity]
 tags: [hackthebox, htb, sherlock, dfir, memory-forensics, kubernetes, container-security, criu, blue-team]
 mermaid: true
 image:
-  path: https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-frosted/cover.webp
-  alt: HTB Sherlock Frosted, artifacts recovered from a CRIU checkpoint
+  path: https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-frosted/frosted-htb-header.webp
+  alt: Frosted Sherlock page on Hack The Box, rated Hard
 ---
 
 ## Scenario
@@ -17,6 +17,8 @@ FrostLine Analytics, an internal data reporting firm, notices one of its contain
 
 The evidence is a single archive, `Frosted.zip`, holding a CRIU checkpoint of a Kubernetes pod. The job is to rebuild the compromise from that memory snapshot.
 
+![Frosted scenario on Hack The Box](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-frosted/htb-scenario.webp)
+
 | | |
 |---|---|
 | **Platform** | Hack The Box · Sherlock |
@@ -24,6 +26,9 @@ The evidence is a single archive, `Frosted.zip`, holding a CRIU checkpoint of a 
 | **Category** | DFIR (container and memory forensics) |
 | **Evidence** | CRIU checkpoint of pod `reporting-worker` (`reporting-ns`), image `frosted-report-svc:1.2.1` |
 | **Tasks** | 10 |
+| **Creator** | k33suak |
+| **Released** | October 29, 2026 |
+| **Result** | Solved, player #360 |
 
 ## Attack chain
 
@@ -128,6 +133,8 @@ The auth fields follow the usual pool login pattern: `user` is the Monero wallet
 49PnvHq8sLab2Tn1Qk7r6Wd4eZ9yJ3cV5bN8mA1sR2tF6gH2xK4wL7pD3qE9oU1iY5aS2dG8hC6vB6nM4kQ9TfXm7Zr3D:x
 ```
 
+![Tasks 3 and 4 solved on Hack The Box](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-frosted/htb-tasks-3-4.webp)
+
 ## Task 7: the abused trusted workflow
 
 The service builds reports through `POST /api/v1/report`. Memory holds 69 report objects. Comparing their fields, one stands out: 68 are labelled `guest`, and one is labelled `staged` with owner `system`.
@@ -207,7 +214,15 @@ campaign=RAKSHASA  operator=bhairav  worker=worker-03
 
 The command collects `id` and `uname -a` into `/tmp/r.txt`, packs it with `tar`, and deletes the temp file. The archive is hidden under `/dev/shm/.X11-unix`, a path made to look like the X11 socket directory. The exfil archive is **`/dev/shm/.X11-unix/.cache.tar.gz`** (Task 10). It only holds basic system info, not report data, so nothing critical had left yet.
 
+![Tasks 8 to 10 solved on Hack The Box](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-frosted/htb-tasks-8-10.webp)
+
 ---
+
+## Result
+
+All 10 tasks solved. I was the 360th player to complete Frosted.
+
+![Frosted solved on Hack The Box](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-frosted/htb-solved.webp)
 
 ## Takeaways
 
