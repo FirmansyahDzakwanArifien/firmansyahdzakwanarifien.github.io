@@ -7,8 +7,8 @@ categories: [Writeups, Cybersecurity]
 tags: [hackthebox, htb, sherlock, dfir, windows-forensics, blue-team, quick-assist, dll-sideloading]
 mermaid: true
 image:
-  path: https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-mistic/cover.webp
-  alt: HTB Sherlock Mistic, decoded Quick Assist session data
+  path: https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-mistic/mistic-htb-header.webp
+  alt: Mistic Sherlock page on Hack The Box, rated Hard
 ---
 
 ## Scenario
@@ -17,6 +17,8 @@ A game streamer runs into a problem on their workstation and goes looking for he
 
 The only evidence is `Mistic.zip`, a KAPE triage of the victim's machine.
 
+![Mistic scenario on Hack The Box](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-mistic/htb-scenario.webp)
+
 | | |
 |---|---|
 | **Platform** | Hack The Box · Sherlock |
@@ -24,6 +26,9 @@ The only evidence is `Mistic.zip`, a KAPE triage of the victim's machine.
 | **Category** | DFIR (Windows endpoint) |
 | **Evidence** | KAPE triage: `$MFT`, `$J`, registry hives, Prefetch, event logs, Defender logs, user profile |
 | **Tasks** | 17 |
+| **Creator** | M4shl3 |
+| **Released** | November 26, 2026 |
+| **Result** | Solved, player #207 |
 
 ## Attack chain
 
@@ -96,7 +101,7 @@ Tasks 6 and 7 are where the obvious values are wrong. The GUID `af5ebcae-...` an
 - The decoded JWT carries `resourceId`, the ACS resource hosting the session. That is the RID **`c4c6bd61-da99-49e8-b3fa-0fe92ea65ac5`** (Task 7).
 - `sk` follows the pattern `<passcode>_<instance>`, so the session code is the passcode part: **`l9lk8r`** (Task 6), starting with a lowercase L.
 
-![Task 6 answer on HTB](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-mistic/task-06.webp)
+![Tasks 4 to 6 solved on Hack The Box](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-mistic/htb-tasks-4-6.webp)
 
 ## Task 9: end of the session
 
@@ -198,6 +203,12 @@ One of them is the DPAPI credential history file, **C:\Users\J0hnS\AppData\Roami
 | 11:34 | Ubisoft.7z dropped, EndpointDlp.dll sideloaded |
 | 11:59 | 3gh4tn4.zip exfiltrated with curl |
 | 12:02 | LaZagne steals credentials (CREDHIST) |
+
+## Result
+
+All 17 tasks solved. I was the 207th player to complete Mistic.
+
+![Mistic solved on Hack The Box](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-mistic/htb-solved.webp)
 
 ## Takeaways
 

@@ -190,8 +190,6 @@ java/lang/ProcessBuilder   /bin/sh
 
 The payload loads a class `local.lab.Stager` that calls `ProcessBuilder /bin/sh` and starts a thread with `new Thread(runnable, "C2 CompilerThread9")`. The name copies the JIT compiler threads so it blends in with the rest of the JVM. The number gives it away: the pod has only 2 vCPUs, so there is no way the JVM would run nine C2 compiler threads. The malicious thread is **`C2 CompilerThread9`** (Task 9).
 
-![Task 9 answer on HTB](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-frosted/task-09.webp)
-
 ## Task 10: the exfil archive
 
 The commands the stager ran are still intact in memory, including the step that packs up the recon output.
