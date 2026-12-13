@@ -11,6 +11,9 @@ image:
   alt: Frosted Sherlock page on Hack The Box, rated Hard
 ---
 
+> Frosted is still an active Sherlock, so every answer on this page is hidden. The method is here, the flags are not. The full values will be added once the Sherlock retires.
+{: .prompt-warning }
+
 ## Scenario
 
 FrostLine Analytics, an internal data reporting firm, notices one of its container services opening an outbound connection it should never make. Instead of killing the container, the security team checkpoints it while it is still running, so its memory survives, and pulls it offline for analysis.
@@ -34,13 +37,13 @@ The evidence is a single archive, `Frosted.zip`, holding a CRIU checkpoint of a 
 
 ```mermaid
 flowchart TD
-  A["1 · Initial access<br/>POST /api/v1/report from 27.34.64.82 (Python-urllib)"] --> B
-  B["2 · OGNL SSTI to RCE<br/>Trusted report workflow abused, report RPT-1057 'Untitled'"] --> C
-  C["3 · Java stager<br/>local.lab.Stager, ProcessBuilder /bin/sh"] --> D & E & F
-  D["4 · Covert channel<br/>10.42.0.9:38664 to 185.220.101.47:14444"]
-  E["5 · Miner config /tmp/.x<br/>Deleted ghost file, XMRig pool xmrpool.eternal-hashes.net:55555"]
-  F["6 · Recon (RAKSHASA)<br/>id, uname, IMDS, report-sa token, thread 'C2 CompilerThread9'"] --> G
-  G["7 · Staged exfil<br/>/dev/shm/.X11-unix/.cache.tar.gz"]
+  A["1 · Initial access<br/>External POST to /api/v1/report (Python-urllib)"] --> B
+  B["2 · OGNL SSTI to RCE<br/>Trusted report workflow abused, one odd report created"] --> C
+  C["3 · Java stager<br/>Injected class spawns /bin/sh with ProcessBuilder"] --> D & E & F
+  D["4 · Covert channel<br/>Established socket to a Tor exit range"]
+  E["5 · Miner config<br/>Deleted ghost file in /tmp, XMRig pool login"]
+  F["6 · Recon (RAKSHASA)<br/>id, uname, IMDS, service account token, disguised thread"] --> G
+  G["7 · Staged exfil<br/>Recon output archived in /dev/shm"]
 ```
 
 ## Setup
@@ -79,38 +82,38 @@ python3 parse_sockets.py cp/checkpoint/files.img
 ```text
 === inet sockets (file_entry type=4) ===
 entry31  LISTEN       0.0.0.0:8080      ->  *:*
-entry34  FIN_WAIT1    10.42.0.9:8080    ->  27.34.64.82:59006
-entry36  ESTABLISHED  10.42.0.9:38664   ->  185.220.101.47:14444
+entry34  FIN_WAIT1    10.42.0.9:8080    ->  ██.██.██.██:59006
+entry36  ESTABLISHED  10.42.0.9:38664   ->  ███.███.███.██:█████
 ```
 
-The `:8080` listener is the legitimate service. The `ESTABLISHED` socket from the pod to **185.220.101.47:14444** is exactly the outbound connection from the scenario (Task 1). `185.220.101.0/24` is a known Tor exit range, a good fit for a hidden channel to attacker infrastructure.
+The `:8080` listener is the legitimate service. The `ESTABLISHED` socket from the pod is exactly the outbound connection from the scenario, and its destination is the hidden channel (Task 1). The address sits in a known Tor exit range, a good fit for a channel to attacker infrastructure.
 
-The other socket is an inbound connection to `:8080` from **27.34.64.82**. An external IP hitting the reporting service directly is the initial access candidate (Task 6), and `container.log` confirms it later in Task 7.
+The other socket is an inbound connection to `:8080` from an external IP. An outside address hitting the reporting service directly is the initial access candidate (Task 6), and `container.log` confirms it in Task 7.
 
 ## Tasks 2 & 3: the deleted covert channel file
 
-Task 2 says "nothing malicious observed on disk". In CRIU that hints at a *ghost file*: a file that was unlinked but is still open in the process, so its content is captured with the checkpoint instead of living on disk. `files.img` has a regular file `/tmp/.x` opened `O_RDWR`, and `remap-fpath.img` maps it to a ghost.
+Task 2 says "nothing malicious observed on disk". In CRIU that hints at a *ghost file*: a file that was unlinked but is still open in the process, so its content is captured with the checkpoint instead of living on disk. `files.img` has one regular file opened `O_RDWR`, and `remap-fpath.img` maps it to a ghost.
 
 ```bash
-python3 pb.py cp/checkpoint/files.img | grep -B1 '/tmp/.x'
+python3 pb.py cp/checkpoint/files.img | grep -B1 '/tmp/'
 python3 pb.py cp/checkpoint/remap-fpath.img
 python3 pb.py cp/checkpoint/ghost-file-1.img
 ```
 
 ```text
 [2] id = 36
-[3] reg_file_entry name: "/tmp/.x"   flags=0x8002 (O_RDWR)
+[3] reg_file_entry name: "/tmp/██"   flags=0x8002 (O_RDWR)
 remap_entry  orig_id=36  remap_id=1  remap_type=GHOST
-uid=1000  gid=1000  mode=0100644  dev=164  ino=323271
+uid=1000  gid=1000  mode=0100644  dev=164  ino=██████
 ```
 
-File id `36`, `/tmp/.x`, is remapped as `GHOST` to ghost `#1`. It was deleted from the filesystem, which is why the disk looked clean. The full path is **`/tmp/.x`** (Task 2).
+File id `36` is remapped as `GHOST` to ghost `#1`. It was deleted from the filesystem, which is why the disk looked clean, and its name in `files.img` is the full path (Task 2).
 
-Since the file is unlinked, its original inode cannot come from disk. The only place the number survives is the `GhostFileEntry` metadata, which keeps uid, gid, mode, dev and `ino`: **`323271`** (Task 3).
+Since the file is unlinked, its original inode cannot come from disk. The only place the number survives is the `GhostFileEntry` metadata, which keeps uid, gid, mode, dev and `ino` (Task 3).
 
 ## Tasks 4 & 5: the endpoint and credentials inside the file
 
-`/tmp/.x` is gone from disk but its content is still in process memory. Running `strings` over `pages-1.img` turns up an **XMRig** (Monero miner) config and a log line naming its source file.
+The hidden file is gone from disk but its content is still in process memory. Running `strings` over `pages-1.img` turns up an **XMRig** (Monero miner) config and a log line naming its source file.
 
 ```bash
 strings -n 6 cp/checkpoint/pages-1.img > mem.txt
@@ -119,21 +122,17 @@ grep -oE '"url":"[^"]+"|"user":"[^"]+"|"pass":"[^"]+"' mem.txt | sort -u
 ```
 
 ```text
-[xmrig] config loaded from /tmp/.x; pool=xmrpool.eternal-hashes.net:55555 worker=worker-03
-"url":"xmrpool.eternal-hashes.net:55555"
-"user":"49PnvHq8sLab2Tn1Qk7r6Wd4eZ9yJ3cV5bN8mA1sR2tF6gH2xK4wL7pD3qE9oU1iY5aS2dG8hC6vB6nM4kQ9TfXm7Zr3D"
-"pass":"x"
+[xmrig] config loaded from /tmp/██; pool=███████████████████████████:█████ worker=worker-03
+"url":"███████████████████████████:█████"
+"user":"██████████████████████████████████████████████████████████████████████████████████████████████"
+"pass":"█"
 ```
 
-This config is what points the container at the remote endpoint: **`xmrpool.eternal-hashes.net:55555`** (Task 4).
+This config is what points the container at the remote endpoint, and the pool `url` is the answer (Task 4).
 
-The auth fields follow the usual pool login pattern: `user` is the Monero wallet and `pass` is `x`. The credential is the `user:pass` pair (Task 5):
+The auth fields follow the usual pool login pattern: `user` is the Monero wallet address and `pass` is a placeholder. The credential is the `user:pass` pair (Task 5).
 
-```text
-49PnvHq8sLab2Tn1Qk7r6Wd4eZ9yJ3cV5bN8mA1sR2tF6gH2xK4wL7pD3qE9oU1iY5aS2dG8hC6vB6nM4kQ9TfXm7Zr3D:x
-```
-
-![Tasks 3 and 4 solved on Hack The Box](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-frosted/htb-tasks-3-4.webp)
+![Tasks 3 and 4 on Hack The Box, answers blurred](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-frosted/htb-tasks-3-4-redacted.webp)
 
 ## Task 7: the abused trusted workflow
 
@@ -143,17 +142,17 @@ The service builds reports through `POST /api/v1/report`. Memory holds 69 report
 grep -oE '\{"id":"RPT-[0-9]+".*?"label":"[^"]+"[^}]*\}' mem.txt \
   | grep -oE '"label":"[^"]+"' | sort | uniq -c
 grep -E '"label":"staged"|"owner":"system"' reports.txt
-grep '27.34.64.82' cp/container.log
+grep 'POST /api/v1/report' cp/container.log | grep -v '10\.42\.'
 ```
 
 ```text
      68 "label":"guest"
       1 "label":"staged"
-{"id":"RPT-1057","title":"Untitled","owner":"system","label":"staged","created":"2026-06-29T03:46:14.847Z"}
-03:46:14.848Z REQ ip=27.34.64.82 POST /api/v1/report ua="Python-urllib/3.13"
+{"id":"RPT-████","title":"████████","owner":"system","label":"staged","created":"2026-06-29T03:46:14.847Z"}
+03:46:14.848Z REQ ip=██.██.██.██ POST /api/v1/report ua="Python-urllib/3.13"
 ```
 
-The odd one out is **`RPT-1057`**, titled **`Untitled`**, created at `03:46:14.847Z`. `container.log` shows a `POST /api/v1/report` from `27.34.64.82` with User-Agent `Python-urllib/3.13` at `03:46:14.848Z`, one millisecond later. The attacker injected the payload through the legitimate report workflow (OGNL SSTI, with `ognl-3.3.4.jar` on the classpath), and running it produced `RPT-1057`. The answer is **`RPT-1057, Untitled`** (Task 7), and it also confirms `27.34.64.82` for Task 6.
+The odd report was created at `03:46:14.847Z`. `container.log` shows an external `POST /api/v1/report` with User-Agent `Python-urllib/3.13` at `03:46:14.848Z`, one millisecond later. The attacker injected the payload through the legitimate report workflow (OGNL SSTI, with `ognl-3.3.4.jar` on the classpath), and running it produced that report. Its ID and title are the answer (Task 7), and the request's source IP confirms Task 6.
 
 ## Task 8: the service account token
 
@@ -162,19 +161,19 @@ The recon payload, tagged `RAKSHASA-RECON` in memory, dumped pod metadata includ
 ```bash
 grep -oE 'sa_token[^,]+eyJ[A-Za-z0-9._-]+' mem.txt | head -1
 echo "<payload>" | base64 -d | jq '{sub, iat, exp}'
-date -u -d @1814239749 '+%Y-%m-%d %H:%M:%S'
+date -u -d @<exp> '+%Y-%m-%d %H:%M:%S'
 ```
 
 ```text
 {
   "sub": "system:serviceaccount:reporting-ns:report-sa",
-  "iat": 1782703749,
-  "exp": 1814239749
+  "iat": ██████████,
+  "exp": ██████████
 }
-2027-06-29 03:29:09
+████-██-██ ██:██:██
 ```
 
-The subject is `system:serviceaccount:reporting-ns:report-sa`, a token that can grant cluster-wide access. It was issued at `2026-06-29 03:29:09` with a one-year TTL, so it expires at **`2027-06-29 03:29:09`** (Task 8). Following the DevSecOps checklist, it has to be treated as compromised and rotated.
+The subject is `system:serviceaccount:reporting-ns:report-sa`, a token that can grant cluster-wide access. It was issued with a one-year TTL, and converting `exp` to UTC gives the expiry time (Task 8). Following the DevSecOps checklist, it has to be treated as compromised and rotated.
 
 ## Task 9: the thread behind the malicious activity
 
@@ -182,7 +181,7 @@ The OS-level thread name (`comm`) is stored in each `core-*.img`, but Linux cuts
 
 ```bash
 python3 core_comm.py cp/checkpoint/core-*.img
-grep -aE 'local/lab/Stager|new Thread|CompilerThread9' mem.txt | sort -u
+grep -aE 'local/lab/Stager|new Thread' mem.txt | sort -u
 ```
 
 ```text
@@ -192,29 +191,29 @@ tid 14  VM Thread         tid 54  C2 CompilerThre
 ...
 local/lab/Stager   Stager.java   local/lab/Stager$$Lambda$784
 java/lang/ProcessBuilder   /bin/sh
-(Ljava/lang/Runnable;Ljava/lang/String;)V   C2 CompilerThread9
+(Ljava/lang/Runnable;Ljava/lang/String;)V   ██████████████████
 ```
 
-The payload loads a class `local.lab.Stager` that calls `ProcessBuilder /bin/sh` and starts a thread with `new Thread(runnable, "C2 CompilerThread9")`. The name copies the JIT compiler threads so it blends in with the rest of the JVM. The number gives it away: the pod has only 2 vCPUs, so there is no way the JVM would run nine C2 compiler threads. The malicious thread is **`C2 CompilerThread9`** (Task 9).
+The payload loads a class `local.lab.Stager` that calls `ProcessBuilder /bin/sh` and starts a thread with `new Thread(runnable, name)`. The name copies the JVM's C2 JIT compiler threads so it blends in. The number gives it away: the pod has only 2 vCPUs, so the JVM would never run that many compiler threads. That thread name is the answer (Task 9).
 
 ## Task 10: the exfil archive
 
 The commands the stager ran are still intact in memory, including the step that packs up the recon output.
 
 ```bash
-grep -aE 'tar -czf|BHAIRAV|X11-unix' mem.txt | sort -u
+grep -aE 'tar -czf|BHAIRAV' mem.txt | sort -u
 grep -a 'RAKSHASA\|operator=bhairav' cp/checkpoint/ghost-file-1.img
 ```
 
 ```text
-mkdir -p /dev/shm/.X11-unix && { id; uname -a; echo BHAIRAV-WAS-HERE; } > /tmp/r.txt \
-  && tar -czf /dev/shm/.X11-unix/.cache.tar.gz -C /tmp r.txt && rm -f /tmp/r.txt
+mkdir -p /dev/shm/██████████ && { id; uname -a; echo BHAIRAV-WAS-HERE; } > /tmp/r.txt \
+  && tar -czf /dev/shm/██████████/████████████ -C /tmp r.txt && rm -f /tmp/r.txt
 campaign=RAKSHASA  operator=bhairav  worker=worker-03
 ```
 
-The command collects `id` and `uname -a` into `/tmp/r.txt`, packs it with `tar`, and deletes the temp file. The archive is hidden under `/dev/shm/.X11-unix`, a path made to look like the X11 socket directory. The exfil archive is **`/dev/shm/.X11-unix/.cache.tar.gz`** (Task 10). It only holds basic system info, not report data, so nothing critical had left yet.
+The command collects `id` and `uname -a` into `/tmp/r.txt`, packs it with `tar`, and deletes the temp file. The archive is hidden in a `/dev/shm` folder named to look like a system socket directory. Its full path is the answer (Task 10). It only holds basic system info, not report data, so nothing critical had left yet.
 
-![Tasks 8 to 10 solved on Hack The Box](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-frosted/htb-tasks-8-10.webp)
+![Tasks 8 to 10 on Hack The Box, answers blurred](https://cdn.jsdelivr.net/gh/firmansyahdzakwanarifien/firmansyahdzakwanarifien-assets@main/blog/img/posts/htb-frosted/htb-tasks-8-10-redacted.webp)
 
 ---
 
@@ -226,7 +225,7 @@ All 10 tasks solved. I was the 360th player to complete Frosted.
 
 ## Takeaways
 
-- **Checkpoint, don't kill.** Every answer here lived in RAM: the sockets, the deleted `/tmp/.x`, the miner config, the thread names and the JWT. Stopping the container would have destroyed all of it.
+- **Checkpoint, don't kill.** Every answer here lived in RAM: the sockets, the deleted miner config, the thread names and the JWT. Stopping the container would have destroyed all of it.
 - **Read the format, not just the strings.** Without `crit`, each artifact came from raw protobuf: sockets and files from `files.img`, the inode from `GhostFileEntry`, thread names from `core-*.img`.
-- **Correlate down to the millisecond.** The match between `RPT-1057`'s creation time and the attacker's POST in `container.log` is what tied the trusted workflow to the RCE.
-- **Disguises break on context.** `C2 CompilerThread9` looks normal until you remember the pod has 2 vCPUs, and `/dev/shm/.X11-unix` looks normal until you notice there is no X server in a Spring Boot container.
+- **Correlate down to the millisecond.** The match between the odd report's creation time and the attacker's POST in `container.log` is what tied the trusted workflow to the RCE.
+- **Disguises break on context.** A compiler thread name looks normal until you remember the pod has 2 vCPUs, and a socket-style folder in `/dev/shm` looks normal until you ask which process in a Spring Boot container would ever create it.
