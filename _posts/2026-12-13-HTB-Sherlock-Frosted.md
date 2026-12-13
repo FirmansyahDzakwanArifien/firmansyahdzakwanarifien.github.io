@@ -1,7 +1,7 @@
 ---
 title: "HTB Sherlock: Frosted - Memory Forensics on a Live CRIU Container Checkpoint"
 author: Cyphera
-date: 2026-12-13 20:00:00 +0700
+date: 2026-12-13 09:00:00 +0700
 description: Walkthrough of Frosted, a Hard Hack The Box Sherlock. A CRIU checkpoint of a running Kubernetes pod reveals an OGNL SSTI through a trusted report workflow, a deleted XMRig config still held in memory, a C2 thread disguised as a JIT compiler thread and a staged recon archive.
 categories: [Writeups, Cybersecurity]
 tags: [hackthebox, htb, sherlock, dfir, memory-forensics, kubernetes, container-security, criu, blue-team]
