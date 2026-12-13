@@ -2,6 +2,15 @@
 # kind: dfir | network | logs | ctf | vuln (sets the filter + color) · difficulty: leave empty when unknown
 # url: external links (Hashnode, GitHub) open in a new tab; site paths start with /
 
+- title: Frosted
+  platform: Hack The Box · Sherlock
+  kind: dfir
+  difficulty: Hard
+  date: 2026-12-13
+  summary: Memory forensics on a live CRIU checkpoint of a Kubernetes pod, tracing an OGNL SSTI to a deleted XMRig config, a C2 thread disguised as a JIT compiler thread and a staged recon archive.
+  tools: [CRIU, protobuf, strings, jq, JWT]
+  url: /posts/HTB-Sherlock-Frosted/
+
 - title: Mistic
   platform: Hack The Box · Sherlock
   kind: dfir
