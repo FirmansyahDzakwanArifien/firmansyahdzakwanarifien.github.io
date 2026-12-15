@@ -1,7 +1,25 @@
 {
-  "catalog_version": "2026.12.11",
-  "total": 1826,
+  "catalog_version": "2026.12.15",
+  "total": 1828,
   "items": [
+    {
+      "cve": "CVE-2026-142119",
+      "vendor": "ONLYOFFICE",
+      "product": "Workspace",
+      "name": "ONLYOFFICE Workspace Insufficient Verification of Data Authenticity Vulnerability",
+      "added": "2026-12-15",
+      "due": "2026-12-18",
+      "ransomware": false
+    },
+    {
+      "cve": "CVE-2026-123903",
+      "vendor": "Broadcom",
+      "product": "VMware vCenter Server",
+      "name": "Broadcom VMware vCenter Server Improper Authentication Vulnerability",
+      "added": "2026-12-15",
+      "due": "2026-12-18",
+      "ransomware": false
+    },
     {
       "cve": "CVE-2026-140097",
       "vendor": "Vite",
@@ -36,24 +54,6 @@
       "name": "Microsoft Windows Improper Resolution of Path Equivalence Vulnerability",
       "added": "2026-12-10",
       "due": "2026-12-13",
-      "ransomware": false
-    },
-    {
-      "cve": "CVE-2026-0342",
-      "vendor": "Palo Alto Networks",
-      "product": "PAN-OS",
-      "name": "Palo Alto PAN-OS Improper Verification of Cryptographic Signature Vulnerability",
-      "added": "2026-12-10",
-      "due": "2026-12-24",
-      "ransomware": false
-    },
-    {
-      "cve": "CVE-2026-52910",
-      "vendor": "Linux",
-      "product": "Kernel",
-      "name": "Linux Kernel BPF Reuseport Race Condition Vulnerability",
-      "added": "2026-12-09",
-      "due": "2026-12-12",
       "ransomware": false
     }
   ]
