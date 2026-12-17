@@ -1,59 +1,59 @@
 {
-  "catalog_version": "2026.12.15",
-  "total": 1828,
+  "catalog_version": "2026.12.16",
+  "total": 1850,
   "items": [
     {
-      "cve": "CVE-2026-142119",
-      "vendor": "ONLYOFFICE",
-      "product": "Workspace",
-      "name": "ONLYOFFICE Workspace Insufficient Verification of Data Authenticity Vulnerability",
-      "added": "2026-12-15",
-      "due": "2026-12-18",
+      "cve": "CVE-2026-86934",
+      "vendor": "Claris",
+      "product": "FileMaker Server",
+      "name": "Claris FileMaker Server Authorization Bypass Through User-Controlled Key Vulnerability",
+      "added": "2026-12-16",
+      "due": "2026-12-19",
       "ransomware": false
     },
     {
-      "cve": "CVE-2026-123903",
-      "vendor": "Broadcom",
-      "product": "VMware vCenter Server",
-      "name": "Broadcom VMware vCenter Server Improper Authentication Vulnerability",
-      "added": "2026-12-15",
-      "due": "2026-12-18",
+      "cve": "CVE-2026-58073",
+      "vendor": "Veeam",
+      "product": "Service Provider Console",
+      "name": "Veeam Service Provider Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+      "added": "2026-12-16",
+      "due": "2026-12-19",
       "ransomware": false
     },
     {
-      "cve": "CVE-2026-140097",
-      "vendor": "Vite",
-      "product": "Vite",
-      "name": "Vite Improper Encoding or Escaping of Output Vulnerability",
-      "added": "2026-12-11",
-      "due": "2026-12-14",
+      "cve": "CVE-2026-58072",
+      "vendor": "Veeam",
+      "product": "Service Provider Console",
+      "name": "Veeam Service Provider Console Path Traversal Vulnerability",
+      "added": "2026-12-16",
+      "due": "2026-12-19",
       "ransomware": false
     },
     {
-      "cve": "CVE-2026-147577",
-      "vendor": "Fortinet",
-      "product": "FortiAnalyzer and FortiManager",
-      "name": "Fortinet FortiAnalyzer and FortiManager Improper Authentication Vulnerability",
-      "added": "2026-12-10",
-      "due": "2026-12-13",
+      "cve": "CVE-2026-41225",
+      "vendor": "F5",
+      "product": "BIG-IP",
+      "name": "F5 BIG-IP Incorrect Use of Privileged APIs Vulnerability",
+      "added": "2026-12-16",
+      "due": "2026-12-19",
       "ransomware": false
     },
     {
-      "cve": "CVE-2026-136858",
-      "vendor": "JetBrains",
-      "product": "TeamCity",
-      "name": "JetBrains TeamCity Authorization Bypass Through User-Controlled Key Vulnerability",
-      "added": "2026-12-10",
-      "due": "2026-12-13",
-      "ransomware": false
-    },
-    {
-      "cve": "CVE-2026-105519",
+      "cve": "CVE-2026-145705",
       "vendor": "Microsoft",
       "product": "Windows",
-      "name": "Microsoft Windows Improper Resolution of Path Equivalence Vulnerability",
-      "added": "2026-12-10",
-      "due": "2026-12-13",
+      "name": "Microsoft Windows Out-of-bounds Read Vulnerability",
+      "added": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false
+    },
+    {
+      "cve": "CVE-2026-142383",
+      "vendor": "Fortinet",
+      "product": "FortiWeb",
+      "name": "Fortinet FortiWeb Path Traversal Vulnerability",
+      "added": "2026-12-16",
+      "due": "2026-12-19",
       "ransomware": false
     }
   ]
