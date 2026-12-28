@@ -1,5 +1,5 @@
 {
-  "total": 2296,
+  "total": 2420,
   "first": "2025-12-28",
   "days": [
     [
@@ -1460,16 +1460,28 @@
     ],
     [
       "2026-12-27",
+      4
+    ],
+    [
+      "2026-12-28",
       1
     ]
   ],
   "repos": [
     {
+      "name": "stream-devops-uas",
+      "description": "Stream - proyek DevSecOps Kelompok 6",
+      "language": "Python",
+      "stars": 0,
+      "pushed": "2026-12-28",
+      "url": "https://github.com/FirmansyahDzakwanArifien/stream-devops-uas"
+    },
+    {
       "name": "upptime",
       "description": "",
       "language": "Markdown",
       "stars": 0,
-      "pushed": "2026-12-27",
+      "pushed": "2026-12-28",
       "url": "https://github.com/FirmansyahDzakwanArifien/upptime"
     },
     {
@@ -1477,24 +1489,16 @@
       "description": "Github Profile",
       "language": "",
       "stars": 0,
-      "pushed": "2026-12-27",
+      "pushed": "2026-12-28",
       "url": "https://github.com/FirmansyahDzakwanArifien/FirmansyahDzakwanArifien"
     },
     {
-      "name": "devsecops-monitoring-starter-p13",
-      "description": "Starter kit praktikum P13 Security Monitoring (ELK + Prometheus + Grafana) yang sudah diperbaiki",
-      "language": "Shell",
-      "stars": 1,
-      "pushed": "2026-12-24",
-      "url": "https://github.com/FirmansyahDzakwanArifien/devsecops-monitoring-starter-p13"
-    },
-    {
-      "name": "si-ngacir",
-      "description": "Si Ngacir - Trobos Ajalah! Game kurir capybara (Godot 4.3)",
-      "language": "GDScript",
+      "name": "tldr",
+      "description": "",
+      "language": "",
       "stars": 0,
-      "pushed": "2026-12-23",
-      "url": "https://github.com/FirmansyahDzakwanArifien/si-ngacir"
+      "pushed": "2026-12-27",
+      "url": "https://github.com/FirmansyahDzakwanArifien/tldr"
     }
   ]
 }
