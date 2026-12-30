@@ -1,7 +1,43 @@
 {
-  "catalog_version": "2026.12.28",
-  "total": 1870,
+  "catalog_version": "2026.12.29",
+  "total": 1874,
   "items": [
+    {
+      "cve": "CVE-2026-52728",
+      "vendor": "pluginsGLPI",
+      "product": "GenericObject",
+      "name": "pluginsGLPI GenericObject Improper Control of Generation of Code Vulnerability",
+      "added": "2026-12-29",
+      "due": "2027-01-01",
+      "ransomware": false
+    },
+    {
+      "cve": "CVE-2026-161211",
+      "vendor": "Validator",
+      "product": "Nu.Validator",
+      "name": "Validator Nu.Validator Improper Control of Generation of Code Vulnerability",
+      "added": "2026-12-29",
+      "due": "2027-01-01",
+      "ransomware": false
+    },
+    {
+      "cve": "CVE-2026-149358",
+      "vendor": "CAREL",
+      "product": "boss Supervisors",
+      "name": "CAREL boss Supervisors Use of Weak Credentials Vulnerability",
+      "added": "2026-12-29",
+      "due": "2027-01-01",
+      "ransomware": false
+    },
+    {
+      "cve": "CVE-2020-15175",
+      "vendor": "GLPI Project / Teclib",
+      "product": "GLPI",
+      "name": "Teclib GLPI Files or Directories Accessible to External Parties Vulnerability",
+      "added": "2026-12-29",
+      "due": "2027-01-01",
+      "ransomware": false
+    },
     {
       "cve": "CVE-2026-155261",
       "vendor": "Rocket Software",
@@ -18,42 +54,6 @@
       "name": "SonicWall SMA1000 Appliances Authentication Bypass Using an Alternate Path or Channel Vulnerability",
       "added": "2026-12-28",
       "due": "2026-12-31",
-      "ransomware": false
-    },
-    {
-      "cve": "CVE-2026-139968",
-      "vendor": "Six Apart",
-      "product": "Movable Type",
-      "name": "Six Apart Movable Type Code Injection Vulnerability",
-      "added": "2026-12-28",
-      "due": "2026-12-31",
-      "ransomware": false
-    },
-    {
-      "cve": "CVE-2026-156442",
-      "vendor": "Quantum",
-      "product": "CatDV",
-      "name": "Quantum CatDV Server Improper Neutralization of Special Elements used in an SQL Command Vulnerability",
-      "added": "2026-12-23",
-      "due": "2026-12-26",
-      "ransomware": false
-    },
-    {
-      "cve": "CVE-2026-156441",
-      "vendor": "Quantum",
-      "product": "CatDV",
-      "name": "Quantum CatDV Server Missing Authentication for Critical Function Vulnerability",
-      "added": "2026-12-23",
-      "due": "2026-12-26",
-      "ransomware": false
-    },
-    {
-      "cve": "CVE-2026-144980",
-      "vendor": "Six Apart",
-      "product": "Movable Type",
-      "name": "Six Apart Movable Type Observable Discrepancy Vulnerability",
-      "added": "2026-12-23",
-      "due": "2026-12-26",
       "ransomware": false
     }
   ]
