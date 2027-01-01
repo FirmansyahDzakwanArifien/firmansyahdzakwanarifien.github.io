@@ -1,7 +1,16 @@
 {
-  "catalog_version": "2026.12.30",
-  "total": 1882,
+  "catalog_version": "2026.12.31",
+  "total": 1883,
   "items": [
+    {
+      "cve": "CVE-2026-160777",
+      "vendor": "Halo Service Solutions",
+      "product": "HaloPSA",
+      "name": "Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+      "added": "2026-12-31",
+      "due": "2027-01-03",
+      "ransomware": false
+    },
     {
       "cve": "CVE-2026-94182",
       "vendor": "PaperCut",
@@ -43,15 +52,6 @@
       "vendor": "Broadcom",
       "product": "VMware vCenter",
       "name": "Broadcom VMware vCenter OS Command Injection Vulnerability",
-      "added": "2026-12-30",
-      "due": "2027-01-02",
-      "ransomware": false
-    },
-    {
-      "cve": "CVE-2026-13403",
-      "vendor": "Trellix",
-      "product": "Trellix HX Console",
-      "name": "Trellix HX Console Server-Side Request Forgery Vulnerability",
       "added": "2026-12-30",
       "due": "2027-01-02",
       "ransomware": false
